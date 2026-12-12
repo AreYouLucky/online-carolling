@@ -6,6 +6,7 @@ import { StageBackdrop } from "@/components/performance/StageBackdrop";
 import { getCarol } from "@/lib/carols";
 import { decodeCarol, encodeCarol } from "@/lib/payload";
 import { SITE_NAME } from "@/lib/site";
+import { STAGE_COPY } from "@/lib/stage-copy";
 import "../realm.css";
 import "../info.css";
 import "../stage.css";
@@ -23,8 +24,10 @@ export async function generateMetadata({ searchParams }: PageProps<"/c">): Promi
   }
 
   const song = getCarol(carol.s);
-  const title = `${carol.f} is caroling you! 🎄`;
-  const description = `Open the door and hear them sing ${song?.title ?? "a Christmas carol"}. 🎶`;
+  // In the language the sender chose for the carol page.
+  const copy = STAGE_COPY[carol.lg ?? "en"];
+  const title = `${copy.isCaroling(carol.f)} 🎄`;
+  const description = copy.shareDescription(song?.title ?? "a Christmas carol");
   const image = {
     url: `/api/og?d=${encodeCarol(carol)}`,
     width: 1200,

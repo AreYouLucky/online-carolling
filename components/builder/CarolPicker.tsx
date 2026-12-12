@@ -23,9 +23,11 @@ type Props = {
   onChange: (next: string) => void;
   /** The choir's voices, so the preview sounds like the real thing. */
   parts: readonly VoicePart[];
+  /** Whether the carolers play their instruments in the preview. */
+  band?: boolean;
 };
 
-export function CarolPicker({ value, onChange, parts }: Props) {
+export function CarolPicker({ value, onChange, parts, band = true }: Props) {
   const [playing, setPlaying] = useState<string | null>(null);
   const player = useRef<CarolPlayer | null>(null);
 
@@ -40,7 +42,7 @@ export function CarolPicker({ value, onChange, parts }: Props) {
     }
     const p = new CarolPlayer(carol, {
       parts,
-      band: bandFor(parts.length),
+      band: band ? bandFor(parts.length) : [],
       toBeat: PREVIEW_END.get(carol.id),
       delay: 0.05,
       onEnd: () => setPlaying((current) => (current === carol.id ? null : current)),

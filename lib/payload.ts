@@ -44,6 +44,10 @@ export type CarolPayload = {
   sc?: SceneId;
   /** optional "open on" date, YYYY-MM-DD: the door stays locked until the visitor's local midnight (lib/lock.ts) */
   od?: string;
+  /** optional language of the carol page; left out for English. The visitor can still switch. */
+  lg?: "tl";
+  /** set to 1 when the carolers sing without their instruments; left out when they play along */
+  nb?: 1;
   /** optional pamasko link (https only). Not used when a wallet number is set. */
   p?: string;
   /** optional pamasko wallet: which app… */
@@ -225,6 +229,8 @@ export function normalizeCarol(input: unknown): CarolPayload {
   // Links made before scenes existed (or with an unknown one) start on the porch.
   if (isSceneId(raw.sc) && raw.sc !== DEFAULT_SCENE) payload.sc = raw.sc;
   if (isOpenDate(raw.od)) payload.od = raw.od;
+  if (raw.lg === "tl") payload.lg = "tl";
+  if (raw.nb === 1 || raw.nb === true) payload.nb = 1;
   // One pamasko method per carol: a wallet (number and/or QR) wins over a link.
   const number = cleanMobile(raw.n);
   const qr = cleanQrPh(raw.q);
@@ -266,6 +272,8 @@ export function encodeCarol(payload: CarolPayload): string {
   if (clean.m) compact.m = clean.m;
   if (clean.sc) compact.sc = clean.sc;
   if (clean.od) compact.od = clean.od;
+  if (clean.lg) compact.lg = clean.lg;
+  if (clean.nb) compact.nb = clean.nb;
   if (clean.p) compact.p = clean.p;
   if (clean.w) {
     compact.w = clean.w;

@@ -20,9 +20,9 @@ export function OpenDateField({ value, onChange }: Props) {
   const eve = nextOccurrence(12, 24, today);
   const day = nextOccurrence(12, 25, today);
   const fromValue: Choice = !value ? "now" : value === eve ? "eve" : value === day ? "day" : "pick";
-  // "Pick a date" stays chosen while the date box is still empty.
+  // Once "Pick a date" is chosen it stays chosen, whatever the date box holds (even empty, or a 24th).
   const [picking, setPicking] = useState(fromValue === "pick");
-  const choice: Choice = picking && fromValue === "now" ? "pick" : fromValue;
+  const choice: Choice = picking ? "pick" : fromValue;
 
   const options: { id: Choice; label: string }[] = [
     { id: "now", label: "Any time" },

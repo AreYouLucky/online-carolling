@@ -62,6 +62,9 @@ export type StageCopy = {
   previewOpen: string;
   nowAt: (scene: SceneId) => string;
   nowSinging: (title: string) => string;
+  /** Link previews (chat apps) and the browser tab. */
+  shareDescription: (song: string) => string;
+  previewLine: (song: string) => string;
 };
 
 const SCENES_TL: Record<SceneId, string> = {
@@ -128,6 +131,8 @@ export const STAGE_COPY: Record<Language, StageCopy> = {
     previewOpen: "Open it anyway (preview only)",
     nowAt: (scene) => `The carolers are now at ${SCENES_EN[scene]}.`,
     nowSinging: (title) => `Now singing ${title}.`,
+    shareDescription: (song) => `Open the door and hear them sing ${song}. 🎶`,
+    previewLine: (song) => `Open the door to hear ${song} 🎶`,
   },
   tl: {
     locale: "fil-PH",
@@ -184,5 +189,7 @@ export const STAGE_COPY: Record<Language, StageCopy> = {
     previewOpen: "Buksan na (preview lang)",
     nowAt: (scene) => `Nasa ${SCENES_TL[scene]} na ang mga nangangaroling.`,
     nowSinging: (title) => `Kinakanta na ang ${title}.`,
+    shareDescription: (song) => `Buksan ang pinto at pakinggan silang kumanta ng ${song}. 🎶`,
+    previewLine: (song) => `Buksan ang pinto para marinig ang ${song} 🎶`,
   },
 };

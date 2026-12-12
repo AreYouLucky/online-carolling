@@ -9,14 +9,16 @@ const EVENT = "carol-lang-change";
 /** Used when storage is blocked, so the switch still works for this visit. */
 let memory: Language | null = null;
 
-function read(): Language {
+/** The visitor's own choice, then the sender's, then the device language. */
+function read(senderChoice: Language | undefined): Language {
   if (memory) return memory;
   try {
     const saved = localStorage.getItem(KEY);
     if (isLanguage(saved)) return saved;
   } catch {
-    // Storage blocked: fall through to the device language.
+    // Storage blocked: fall through.
   }
+  if (senderChoice) return senderChoice;
   const device = (navigator.language || "").toLowerCase();
   return device.startsWith("fil") || device.startsWith("tl") ? "tl" : "en";
 }
@@ -31,12 +33,13 @@ function subscribe(onChange: () => void) {
 }
 
 /**
- * The carol stage's language. The server renders English; the visitor's saved
- * choice (or their device language) takes over right after, while the curtain
- * is still closed.
+ * The carol stage's language. The server renders the sender's choice (or English);
+ * the visitor's own saved choice, if any, takes over right after, while the
+ * curtain is still closed.
  */
-export function useLanguage() {
-  const language = useSyncExternalStore(subscribe, read, () => "en" as const);
+export function useLanguage(senderChoice?: Language) {
+  const getSnapshot = useCallback(() => read(senderChoice), [senderChoice]);
+  const language = useSyncExternalStore(subscribe, getSnapshot, () => senderChoice ?? "en");
   const setLanguage = useCallback((next: Language) => {
     memory = next;
     try {

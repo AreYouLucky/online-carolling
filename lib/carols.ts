@@ -9,6 +9,9 @@
  * - Jingle Bells, Deck the Halls, We Wish You a Merry Christmas: the standard
  *   folk melodies, transcribed by hand and checked with `npm run check:carols`.
  * - O Christmas Tree English words are our own translation of the 1824 German text.
+ * - Hark! The Herald Angels Sing, O Come All Ye Faithful, Away in a Manger (Murray's
+ *   "Mueller" tune) and Angels We Have Heard on High: melodies transcribed from the
+ *   public-domain scores in their English Wikipedia articles.
  *
  * Not included: modern copyrighted OPM carols. "Sa May Bahay ang Aming Bati" is
  * planned but waits for a melody source we can verify.
@@ -166,6 +169,75 @@ const WE_WISH_WORDS = [
   "We wish you a merry Christmas,",
   "And a happy New Year!",
 ];
+
+/* ------------------------------------------------------------------ */
+/* Hark! The Herald Angels Sing, Charles Wesley 1739, music Felix     */
+/* Mendelssohn 1840. Key of F, 4/4. From the public-domain score in   */
+/* its English Wikipedia article (IMSLP full score).                  */
+/* ------------------------------------------------------------------ */
+
+const HARK_OPEN = "C4:1 F4 F4:1.5 E4:.5 F4:1 A4 A4 G4";
+
+const HARK = [
+  HARK_OPEN,
+  "C5:1 C5 C5:1.5 Bb4:.5 A4:1 G4 A4:2",
+  HARK_OPEN,
+  "C5:1 G4 G4:1.5 E4:.5 E4:1 D4 C4:2",
+  "C5:1 C5 C5 F4 Bb4 A4 A4 G4",
+  "C5:1 C5 C5 F4 Bb4 A4 A4 G4",
+  "D5:1 D5 D5 C5 Bb4 A4 Bb4:2",
+  "G4:1 A4:.5 Bb4 C5:1.5 F4:.5 F4:1 G4 A4:2",
+  "D5:1.5 D5:.5 D5:1 C5 Bb4 A4 Bb4:2",
+  "G4:1 A4:.5 Bb4 C5:1.5 F4:.5 F4:1 G4 F4:2",
+];
+
+/* ------------------------------------------------------------------ */
+/* O Come, All Ye Faithful (Adeste Fideles), English by Frederick     */
+/* Oakeley 1841. Key of G, 4/4 with a pickup. From the public-domain  */
+/* score in its English Wikipedia article.                            */
+/* ------------------------------------------------------------------ */
+
+const ADESTE = [
+  "G4:1 G4:2 D4:1 G4:1 A4:2 D4:2",
+  "B4:1 A4 B4 C5 B4:2 A4:1",
+  "G4:1 G4:2 F#4:1 E4 F#4 G4 A4 B4 F#4:2 E4:1.5 D4:.5 D4:4",
+  "D5:2 C5:1 B4 C5:2 B4:2",
+  "A4:1 B4 G4 A4 F#4:2 D4:1",
+  "G4:1 G4 F#4 G4 A4 G4:2 D4:1",
+  "B4:1 B4 A4 B4 C5 B4:2 A4:1",
+  "B4:1 C5 B4 A4 G4 F#4:2 G4:1 C5",
+  "B4:2 A4:1.5 G4:.5 G4:3",
+];
+
+/* ------------------------------------------------------------------ */
+/* Away in a Manger, words anonymous 1885, tune "Mueller" by James R. */
+/* Murray 1887. Key of F, 3/4 with a pickup. From the public-domain   */
+/* score in its English Wikipedia article.                            */
+/* ------------------------------------------------------------------ */
+
+const MANGER = [
+  "C4:1 F4 F4 G4:.5 A4 F4:1 F4",
+  "A4:.5 Bb4 C5:1 C5 D5 Bb4:2",
+  "G4:.5 A4 Bb4:1 Bb4 C5 A4 A4",
+  "F4:.5 A4 G4:1 D4 F4 E4:2",
+  "C4:1 F4 F4 G4:.5 A4 F4:1 F4",
+  "A4:.5 Bb4 C5:1 C5 D5 Bb4:2",
+  "G4:.5 A4 Bb4:1 Bb4 C5 A4 A4",
+  "F4:.5 A4 G4:1 D4 E4 F4:2",
+];
+
+/* ------------------------------------------------------------------ */
+/* Angels We Have Heard on High, French traditional ("Gloria"),       */
+/* English by James Chadwick 1862. Key of F, 4/4. From the            */
+/* public-domain score in its English Wikipedia article.              */
+/* ------------------------------------------------------------------ */
+
+const ANGELS_HIGH = "A4:1 A4 A4 C5 C5:1.5 Bb4:.5 A4:2";
+const ANGELS_LOW = "A4:1 G4 A4 C5 A4:1.5 G4:.5 F4:2";
+const GLORIA = "C5:2 D5:.5 C5 Bb4 A4 Bb4:2 C5:.5 Bb4 A4 G4 A4:2 Bb4:.5 A4 G4 F4 G4:1.5 C4:.5 C4:2";
+const EXCELSIS = "F4:1 G4 A4 Bb4 A4:2 G4:2";
+
+const ANGELS = [ANGELS_HIGH, ANGELS_LOW, ANGELS_HIGH, ANGELS_LOW, GLORIA, EXCELSIS, GLORIA, `${EXCELSIS} F4:4`];
 
 /* ------------------------------------------------------------------ */
 
@@ -329,6 +401,95 @@ export const CAROLS: Carol[] = [
         "How much you bring me gladness!",
       ]),
     ],
+  },
+  {
+    id: "hark-the-herald",
+    title: "Hark! The Herald Angels Sing",
+    blurb: "Bright and ringing",
+    credit: "Charles Wesley, 1739; music Felix Mendelssohn, 1840",
+    bpm: 104,
+    meter: 4,
+    lines: sing(HARK, [
+      "Hark! the herald angels sing,",
+      "Glory to the newborn King;",
+      "Peace on earth, and mercy mild,",
+      "God and sinners reconciled!",
+      "Joyful, all ye nations, rise,",
+      "Join the triumph of the skies;",
+      "With th'angelic host proclaim,",
+      "Christ is born in Bethlehem!",
+      "Hark! the herald angels sing,",
+      "Glory to the newborn King!",
+    ]),
+  },
+  {
+    id: "o-come-all-ye-faithful",
+    title: "O Come, All Ye Faithful",
+    blurb: "Grand and joyful",
+    credit: "Latin hymn, c. 1751; English by Frederick Oakeley, 1841",
+    bpm: 100,
+    meter: 4,
+    pickup: 1,
+    lines: sing(ADESTE, [
+      "O come, all ye faithful,",
+      "Joyful and triumphant,",
+      "O come ye, O come ye to Bethlehem;",
+      "Come and behold Him,",
+      "Born the King of angels;",
+      "O come, let us adore Him,",
+      "O come, let us adore Him,",
+      "O come, let us adore Him,",
+      "Christ the Lord!",
+    ]),
+  },
+  {
+    id: "away-in-a-manger",
+    title: "Away in a Manger",
+    blurb: "A gentle lullaby",
+    credit: "Words anonymous, 1885; music James R. Murray, 1887",
+    bpm: 100,
+    meter: 3,
+    pickup: 1,
+    lines: [
+      ...sing(MANGER, [
+        "Away in a manger,",
+        "No crib for a bed,",
+        "The little Lord Jesus",
+        "Laid down His sweet head.",
+        "The stars in the bright sky",
+        "Looked down where He lay,",
+        "The little Lord Jesus",
+        "Asleep on the hay.",
+      ]),
+      ...sing(MANGER, [
+        "The cattle are lowing,",
+        "The baby awakes,",
+        "But little Lord Jesus,",
+        "No crying He makes;",
+        "I love Thee, Lord Jesus!",
+        "Look down from the sky,",
+        "And stay by my cradle",
+        "Till morning is nigh.",
+      ]),
+    ],
+  },
+  {
+    id: "angels-we-have-heard",
+    title: "Angels We Have Heard on High",
+    blurb: "Glo-o-o-o-ria!",
+    credit: "French traditional; English by James Chadwick, 1862",
+    bpm: 112,
+    meter: 4,
+    lines: sing(ANGELS, [
+      "Angels we have heard on high,",
+      "Sweetly singing o'er the plains,",
+      "And the mountains in reply",
+      "Echoing their joyous strains.",
+      "Glo-o-o-o-ria,",
+      "In excelsis Deo!",
+      "Glo-o-o-o-ria,",
+      "In excelsis Deo!",
+    ]),
   },
 ];
 

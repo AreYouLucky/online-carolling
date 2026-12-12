@@ -13,6 +13,7 @@ import { CAROLS, DEFAULT_CAROL, getCarol } from "@/lib/carols";
 import { namesFromLink } from "@/lib/links";
 import { formatOpenDate, isOpenDate } from "@/lib/lock";
 import { DEFAULT_SCENE, SCENE_TITLES, isSceneId, type SceneId } from "@/lib/scenes";
+import { isLanguage, type Language } from "@/lib/stage-copy";
 import { getTheme } from "@/lib/themes";
 import {
   DEFAULT_CHOIR,
@@ -36,6 +37,7 @@ import { useTheme } from "@/lib/use-theme";
 import { CarolPicker } from "./CarolPicker";
 import { CharacterPicker } from "./CharacterPicker";
 import { MessageForm, type MessageFields } from "./MessageForm";
+import { BandSwitch, LanguageChoice } from "./ExtrasFields";
 import { OpenDateField } from "./OpenDateField";
 import { PamaskoFields, isPamaskoMode, type PamaskoValue } from "./PamaskoFields";
 import { PreviewDialog } from "./PreviewDialog";
@@ -47,13 +49,25 @@ const DRAFT_KEY = "carol-draft";
 
 /** What the person is typing. Kept raw (not trimmed) so typing feels normal. */
 /** What the person is typing. `od` is the optional "open on" date (YYYY-MM-DD, or "" for any time). */
-type Draft = MessageFields & PamaskoValue & { ch: CharacterId[]; s: string; sc: SceneId; od: string };
+type Draft = MessageFields &
+  PamaskoValue & {
+    ch: CharacterId[];
+    s: string;
+    sc: SceneId;
+    od: string;
+    /** Language of the friend's carol page. */
+    lg: Language;
+    /** True when the carolers sing without instruments. */
+    nb: boolean;
+  };
 
 const EMPTY_DRAFT: Draft = {
   ch: [...DEFAULT_CHOIR],
   s: DEFAULT_CAROL,
   sc: DEFAULT_SCENE,
   od: "",
+  lg: "en",
+  nb: false,
   f: "",
   to: "",
   m: "",
@@ -76,6 +90,8 @@ function loadDraft(): Draft {
       s: typeof saved.s === "string" && CAROLS.some((c) => c.id === saved.s) ? saved.s : DEFAULT_CAROL,
       sc: isSceneId(saved.sc) ? saved.sc : DEFAULT_SCENE,
       od: isOpenDate(saved.od) ? saved.od : "",
+      lg: isLanguage(saved.lg) ? saved.lg : "en",
+      nb: saved.nb === true,
       f: text(saved.f).slice(0, LIMITS.name),
       to: text(saved.to).slice(0, LIMITS.name),
       m: text(saved.m).slice(0, LIMITS.message * 2),
@@ -346,16 +362,25 @@ export function CarolBuilder() {
                 </p>
               </>
             ) : current.id === "carol" ? (
-              <CarolPicker
-                value={draft.s}
-                onChange={(s) => update({ s })}
-                parts={draft.ch
-                  .map((id) => getCharacter(id)?.part)
-                  .filter((p): p is VoicePart => p !== undefined)}
-              />
+              <>
+                <CarolPicker
+                  value={draft.s}
+                  onChange={(s) => update({ s })}
+                  parts={draft.ch
+                    .map((id) => getCharacter(id)?.part)
+                    .filter((p): p is VoicePart => p !== undefined)}
+                  band={!draft.nb}
+                />
+                <div className="mt-8">
+                  <BandSwitch on={!draft.nb} size={draft.ch.length} onChange={(on) => update({ nb: !on })} />
+                </div>
+              </>
             ) : current.id === "message" ? (
               <>
                 <MessageForm value={draft} onChange={update} />
+                <div className="mt-8">
+                  <LanguageChoice value={draft.lg} onChange={(lg) => update({ lg })} />
+                </div>
                 <div className="mt-8">
                   <PamaskoFields
                     value={draft}
@@ -453,7 +478,7 @@ export function CarolBuilder() {
                       size="w-1/4 max-w-24"
                       className="mini-porch-choir"
                       eager
-                      band
+                      band={!draft.nb}
                     />
                   ) : (
                     <p className="relative z-10 grid h-full place-items-center px-6 text-center text-sm text-white/80">

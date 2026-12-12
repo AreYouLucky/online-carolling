@@ -682,6 +682,12 @@ body {
    The band, the dance moves and the scenes behind the door
 ------------------------------------------------------------------- */
 
+/* The anime carolers are drawn full-body, so they stand a little taller to match the emoji faces. */
+.character img[src$=".svg"] {
+  scale: 1.22;
+  transform-origin: 50% 92%;
+}
+
 /* Dance moves (components/performance/dance.ts) turn each singer around their middle. */
 .singer {
   transform-origin: 50% 60%;

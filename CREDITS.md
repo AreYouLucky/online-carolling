@@ -4,6 +4,16 @@ Every asset in this app is MIT-licensed, public domain, or made for this project
 
 ## Characters and props
 
+**Anime-style carolers** (`public/characters/anime/`: Yuki, Hoshi, Mochi, Kitsune, Tala),
+original chibi drawings made for this project as SVG. Not based on any existing character.
+
+**Fan-art carolers** (`public/characters/fan/`): chibi fan art of Monkey D. Luffy (*One Piece*,
+Eiichiro Oda / Shueisha), Asta (*Black Clover*, Yūki Tabata / Shueisha), Son Goku (*Dragon Ball*,
+Akira Toriyama / Shueisha), Frieren (*Frieren: Beyond Journey's End*, Kanehito Yamada and Tsukasa
+Abe / Shogakukan) and Naruto Uzumaki (*Naruto*, Masashi Kishimoto / Shueisha). The characters belong
+to their creators and publishers; this site isn't affiliated with them. They appear only while the
+site shows no ads (`NEXT_PUBLIC_FAN_CAROLERS`, see `.env.example` and `lib/site.ts`).
+
 **Microsoft Fluent Emoji (3D)**, MIT License, © Microsoft Corporation.
 <https://github.com/microsoft/fluentui-emoji>
 

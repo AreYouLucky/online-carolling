@@ -1,11 +1,17 @@
 /**
- * The carolers. Artwork: Microsoft Fluent Emoji 3D (MIT), see CREDITS.md.
+ * The carolers. Artwork: Microsoft Fluent Emoji 3D (MIT), and five original
+ * chibi carolers drawn for this site (public/characters/anime/*.svg). See CREDITS.md.
+ *
+ * Fan-art carolers (public/characters/fan/*.svg) join only while FAN_CAROLERS
+ * is on (lib/site.ts): never once the site shows ads.
  *
  * `part` is the voice the character sings with (the synth uses it to pick an
  * octave and a tone). `anim` is the character's own way of moving.
  * `hat` places a Santa hat on characters that don't have one, in % of the
  * character box: x = hat centre, y = hat top, width, rotate in degrees.
  */
+
+import { FAN_CAROLERS } from "./site.ts";
 
 export type VoicePart = "soprano" | "alto" | "tenor" | "bass";
 
@@ -32,7 +38,7 @@ export type Character = {
   hat?: HatPlacement;
 };
 
-export const CHARACTERS = [
+const CAROLERS = [
   { id: "santa", name: "Santa", src: "/characters/santa.png", part: "bass", anim: "sway" },
   { id: "mrsclaus", name: "Mrs. Claus", src: "/characters/mrsclaus.png", part: "alto", anim: "bob" },
   { id: "snowman", name: "Snowman", src: "/characters/snowman.png", part: "bass", anim: "wobble" },
@@ -111,7 +117,26 @@ export const CHARACTERS = [
     anim: "wobble",
     hat: { x: 56, y: -17, width: 40, rotate: 14 },
   },
+  // Original anime-style carolers, drawn for this site.
+  { id: "yuki", name: "Yuki", src: "/characters/anime/yuki.svg", part: "soprano", anim: "bob" },
+  { id: "hoshi", name: "Hoshi", src: "/characters/anime/hoshi.svg", part: "tenor", anim: "hop" },
+  { id: "mochi", name: "Mochi", src: "/characters/anime/mochi.svg", part: "alto", anim: "squish" },
+  { id: "kitsune", name: "Kitsune", src: "/characters/anime/kitsune.svg", part: "alto", anim: "sway" },
+  { id: "tala", name: "Tala", src: "/characters/anime/tala.svg", part: "soprano", anim: "bounce" },
 ] as const satisfies readonly Character[];
+
+/** Famous anime characters as chibi fan art. Their creators own them: see CREDITS.md. */
+const FAN_ART = [
+  { id: "luffy", name: "Luffy", src: "/characters/fan/luffy.svg", part: "tenor", anim: "bounce" },
+  { id: "asta", name: "Asta", src: "/characters/fan/asta.svg", part: "tenor", anim: "hop" },
+  { id: "goku", name: "Goku", src: "/characters/fan/goku.svg", part: "bass", anim: "sway" },
+  { id: "frieren", name: "Frieren", src: "/characters/fan/frieren.svg", part: "alto", anim: "float" },
+  { id: "naruto", name: "Naruto", src: "/characters/fan/naruto.svg", part: "tenor", anim: "wobble" },
+] as const satisfies readonly Character[];
+
+type Caroler = (typeof CAROLERS)[number] | (typeof FAN_ART)[number];
+
+export const CHARACTERS: readonly Caroler[] = FAN_CAROLERS ? [...CAROLERS, ...FAN_ART] : CAROLERS;
 
 export type CharacterId = (typeof CHARACTERS)[number]["id"];
 

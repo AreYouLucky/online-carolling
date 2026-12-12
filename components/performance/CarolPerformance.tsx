@@ -71,7 +71,7 @@ type Props = {
 };
 
 export function CarolPerformance({ carol, preview = false }: Props) {
-  const { language, copy, setLanguage } = useLanguage();
+  const { language, copy, setLanguage } = useLanguage(carol.lg);
 
   // The sender's carol first; after it, the visitor can request another.
   const [songId, setSongId] = useState(carol.s);
@@ -81,7 +81,8 @@ export function CarolPerformance({ carol, preview = false }: Props) {
     () => carol.ch.map((id) => getCharacter(id)?.part).filter((p): p is VoicePart => p !== undefined),
     [carol.ch],
   );
-  const band = useMemo(() => bandFor(carol.ch.length), [carol.ch.length]);
+  // The carolers' instruments, unless the sender asked for voices only.
+  const band = useMemo(() => (carol.nb ? [] : bandFor(carol.ch.length)), [carol.nb, carol.ch.length]);
 
   const [stage, setStage] = useState<Stage>("door");
   const [line, setLine] = useState(-1);
@@ -334,7 +335,7 @@ export function CarolPerformance({ carol, preview = false }: Props) {
               floor={false}
               size="w-1/4"
               eager
-              band
+              band={!carol.nb}
             />
           </div>
         </Door>

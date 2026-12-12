@@ -43,6 +43,8 @@ export function Character({ character, state = "still", delay = 0, className = "
           width={256}
           height={256}
           loading={eager ? "eager" : "lazy"}
+          // Drawings (SVG) are already tiny and sharp at any size.
+          unoptimized={character.src.endsWith(".svg")}
           className="size-full object-contain drop-shadow-[0_10px_12px_rgb(0_0_0/0.15)] select-none"
           draggable={false}
         />

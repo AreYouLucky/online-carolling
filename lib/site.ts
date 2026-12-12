@@ -33,6 +33,17 @@ export const ADSENSE_CLIENT = env(process.env.NEXT_PUBLIC_ADSENSE_CLIENT, /^ca-p
 /** AdSense ad unit id (a responsive display unit), e.g. "1234567890". */
 export const ADSENSE_SLOT = env(process.env.NEXT_PUBLIC_ADSENSE_SLOT, /^\d{6,20}$/);
 
+/**
+ * Fan-art carolers (Luffy, Asta, Goku, Frieren, Naruto): characters owned by their creators,
+ * so they only appear while the site shows no ads. On unless NEXT_PUBLIC_FAN_CAROLERS=off,
+ * and always off once NEXT_PUBLIC_ADSENSE_CLIENT is set.
+ */
+export function fanCarolersOn(adsenseClient: string | undefined, setting: string | undefined): boolean {
+  return !adsenseClient && (setting ?? "").trim().toLowerCase() !== "off";
+}
+
+export const FAN_CAROLERS = fanCarolersOn(ADSENSE_CLIENT, process.env.NEXT_PUBLIC_FAN_CAROLERS);
+
 /** The site owner's tip link (Ko-fi, Buy Me a Coffee, GCash…). https only. */
 export const TIP_URL = env(process.env.NEXT_PUBLIC_TIP_URL, /^https:\/\/[^\s"'<>]+\.[^\s"'<>]+$/);
 

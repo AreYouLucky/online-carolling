@@ -150,6 +150,26 @@ describe("decode cleans what it accepts", () => {
   });
 });
 
+describe("language and instruments", () => {
+  it("round-trips a Tagalog carol sung without instruments", () => {
+    const carol: CarolPayload = { ...sample, lg: "tl", nb: 1 };
+    assert.deepEqual(decodeCarol(encodeCarol(carol)), carol);
+  });
+
+  it("leaves English and the band out of the link", () => {
+    const json = JSON.parse(Buffer.from(encodeCarol(sample), "base64url").toString());
+    assert.equal(json.lg, undefined);
+    assert.equal(json.nb, undefined);
+  });
+
+  it("ignores languages and band values it doesn't know", () => {
+    const carol = decodeCarol(rawLink({ ...sample, lg: "fr", nb: "no" }));
+    assert.ok(carol);
+    assert.equal(carol.lg, undefined);
+    assert.equal(carol.nb, undefined);
+  });
+});
+
 describe("open on a date", () => {
   it("round-trips an open date", () => {
     const carol: CarolPayload = { ...sample, od: "2026-12-24" };

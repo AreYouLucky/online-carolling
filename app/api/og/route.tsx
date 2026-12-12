@@ -14,6 +14,7 @@ import { SantaHat } from "@/components/SantaHat";
 import { getCarol } from "@/lib/carols";
 import { getCharacter, type Character } from "@/lib/characters";
 import { decodeCarol } from "@/lib/payload";
+import { STAGE_COPY } from "@/lib/stage-copy";
 import { getTheme } from "@/lib/themes";
 
 const WIDTH = 1200;
@@ -44,7 +45,7 @@ function sprite(src: string) {
   let data = sprites.get(src);
   if (!data) {
     data = readFile(join(process.cwd(), "public", src)).then(
-      (buf) => `data:image/png;base64,${buf.toString("base64")}`,
+      (buf) => `data:image/${src.endsWith(".svg") ? "svg+xml" : "png"};base64,${buf.toString("base64")}`,
     );
     sprites.set(src, data);
   }
@@ -80,10 +81,12 @@ export async function GET(request: Request) {
   const song = carol ? getCarol(carol.s) : undefined;
   const singers = (carol?.ch ?? SITE_CHOIR).map(getCharacter).filter((c): c is Character => c !== undefined);
 
-  const kicker = carol ? "Knock knock!" : "E-Caroling";
-  const title = carol ? `${carol.f} is caroling you!` : "Send a singing Christmas carol";
+  // In the language the sender chose for the carol page.
+  const copy = STAGE_COPY[carol?.lg ?? "en"];
+  const kicker = carol ? copy.knock : "E-Caroling";
+  const title = carol ? copy.isCaroling(carol.f) : "Send a singing Christmas carol";
   const subtitle = carol
-    ? `Open the door to hear ${song?.title ?? "a carol"} 🎶`
+    ? copy.previewLine(song?.title ?? "a carol")
     : "Pick cute carolers and a song, then share the link 🎶";
   const titleSize = title.length > 34 ? 62 : title.length > 26 ? 72 : 82;
   const bulbs = [theme.swatch, "#f2b632", "#5fe0a6", "#7cc8ff"];
