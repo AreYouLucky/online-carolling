@@ -727,9 +727,14 @@ body:has(.realm) .footer-base {
   filter: drop-shadow(0 0 1px rgb(255 236 180 / 0.75)) drop-shadow(0 0 7px rgb(255 236 180 / 0.25));
 }
 
-/* The whole team, Rudolph's nose included, bobs together. */
+/* The whole team, Rudolph's nose included, bobs together. Own layers, so the moonlit
+   rim (a filter) isn't repainted on every frame of the flight. */
 .sleigh {
   animation: sleigh-bob 1.4s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.sleigh-flight {
+  will-change: translate;
 }
 
 .rudolph-nose,

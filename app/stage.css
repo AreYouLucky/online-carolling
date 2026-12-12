@@ -285,6 +285,8 @@ body:has(.stage-page) > header {
   border-radius: 50%;
   background: radial-gradient(closest-side, rgb(255 226 160 / 0.32), color-mix(in oklab, var(--primary), transparent 80%) 55%, transparent);
   animation: halo-breathe 3.2s ease-in-out infinite alternate;
+  /* its own layer: a big soft gradient is cheap to fade and scale, costly to repaint */
+  will-change: transform, opacity;
 }
 .stage-rays {
   position: absolute;
@@ -303,6 +305,8 @@ body:has(.stage-page) > header {
     opacity 0.8s ease,
     scale 0.8s ease;
   animation: rays-spin 60s linear infinite;
+  /* its own layer, so the masked rays turn without being repainted every frame */
+  will-change: transform;
 }
 .stage-door[data-open="true"] .stage-rays {
   opacity: 1;
