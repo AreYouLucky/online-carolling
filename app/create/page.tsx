@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { CarolBuilder } from "@/components/builder/CarolBuilder";
+import { Entrance } from "@/components/realm/Entrance";
+import { PageHero } from "@/components/realm/InfoPage";
+import { pageMetadata } from "@/lib/seo";
+import "../realm.css";
+import "../info.css";
+import "../stage.css";
+import "./create.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "Make a carol",
@@ -12,18 +18,20 @@ export const metadata: Metadata = pageMetadata({
 
 export default function CreatePage() {
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 pt-10 pb-16 sm:px-8">
-      <h1 className="font-display text-4xl sm:text-5xl">Make a carol</h1>
-      <p className="mt-3 max-w-xl text-lg text-ink-soft">
-        Four quick steps, then send the link to someone you love.
-      </p>
+    <main className="realm flex flex-1 flex-col">
+      <Entrance eyebrow="E-Caroling presents" title="Your little choir" once />
+      <PageHero eyebrow="Gather your choir" title="Make a carol" compact>
+        A few quick steps, then send the link to someone you love.
+      </PageHero>
 
-      {/* The builder restores your saved draft, so it renders in the browser only. */}
-      <Suspense
-        fallback={<p className="mt-12 min-h-[60vh] text-ink-soft">Warming up the choir…</p>}
-      >
-        <CarolBuilder />
-      </Suspense>
+      <div className="mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8">
+        {/* The builder restores your saved draft, so it renders in the browser only. */}
+        <Suspense
+          fallback={<p className="mt-12 min-h-[60vh] text-center text-ink-soft">Warming up the choir…</p>}
+        >
+          <CarolBuilder />
+        </Suspense>
+      </div>
     </main>
   );
 }

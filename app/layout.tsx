@@ -7,6 +7,7 @@ import { Snowfall } from "@/components/Snowfall";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { ADSENSE_CLIENT, SITE_NAME, siteUrl } from "@/lib/site";
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_TITLE } from "@/lib/seo";
+import { ENTRANCE_INIT_SCRIPT } from "@/lib/entrance";
 import { DEFAULT_THEME, THEME_INIT_SCRIPT, getTheme } from "@/lib/themes";
 import "./globals.css";
 
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: ENTRANCE_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col overflow-x-hidden">
         <Snowfall />

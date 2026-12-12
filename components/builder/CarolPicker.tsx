@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { bandFor } from "@/lib/band";
 import { CAROLS, type Carol } from "@/lib/carols";
 import type { VoicePart } from "@/lib/characters";
 import { parseNotes, totalBeats } from "@/lib/music";
@@ -39,6 +40,7 @@ export function CarolPicker({ value, onChange, parts }: Props) {
     }
     const p = new CarolPlayer(carol, {
       parts,
+      band: bandFor(parts.length),
       toBeat: PREVIEW_END.get(carol.id),
       delay: 0.05,
       onEnd: () => setPlaying((current) => (current === carol.id ? null : current)),

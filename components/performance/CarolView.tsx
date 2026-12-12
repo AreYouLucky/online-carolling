@@ -35,12 +35,15 @@ export function CarolView() {
 
   if (!carol) {
     return (
-      <div className="text-center">
-        <h1 className="font-display text-4xl text-balance sm:text-5xl">This carol got lost in the snow ☃️</h1>
-        <p className="mt-4 text-lg text-ink-soft">
-          The link looks incomplete. Ask the sender to copy it again, or make your own carol.
+      <div className="flex flex-col items-center pt-10 text-center">
+        <p className="info-eyebrow">Oh no</p>
+        <h1 className="realm-title mt-3 text-[clamp(2rem,7vw,3.6rem)] text-balance">
+          This carol got lost in the snow
+        </h1>
+        <p className="mt-5 max-w-md text-lg text-ink-soft">
+          The link looks incomplete. Ask the sender to copy it again, or make your own carol. ☃️
         </p>
-        <Link href="/create" className="btn-candy mt-10">
+        <Link href="/create" className="realm-cta mt-10">
           Make a carol
         </Link>
       </div>

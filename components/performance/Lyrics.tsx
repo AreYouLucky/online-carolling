@@ -18,7 +18,10 @@ export function Lyrics({ lines, index, sweepRef }: Props) {
   const next = lines[index + 1]?.text;
 
   return (
-    <div aria-hidden="true" className="grid min-h-44 w-full max-w-xl content-center gap-3 text-center">
+    <div
+      aria-hidden="true"
+      className="lyrics mx-auto grid min-h-36 w-full max-w-xl content-center gap-2 text-center"
+    >
       <p className="min-h-6 text-base text-ink-soft">{previous}</p>
       <p key={index} className="lyric-current text-2xl leading-snug font-black sm:text-3xl">
         {current ? (

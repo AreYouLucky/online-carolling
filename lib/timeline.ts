@@ -17,6 +17,8 @@ export type Timeline = {
   total: number;
   bpm: number;
   meter: number;
+  /** Beats before the first downbeat. */
+  pickup: number;
 };
 
 const EPS = 1e-6;
@@ -48,7 +50,7 @@ export function buildTimeline(carol: Carol): Timeline {
     bass.push({ start: bar, beats: Math.min(carol.meter, total - bar), midi, line: n.line });
   }
 
-  return { notes, bass, lines, total, bpm: carol.bpm, meter: carol.meter };
+  return { notes, bass, lines, total, bpm: carol.bpm, meter: carol.meter, pickup: carol.pickup ?? 0 };
 }
 
 /** Index of the line being sung at `beat`: -1 before the song, lines.length after it. */

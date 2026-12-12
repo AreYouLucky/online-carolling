@@ -1,5 +1,7 @@
 "use client";
 
+import { SceneBackdrop, type SceneId } from "./Scene";
+
 function Wreath() {
   const leaves = Array.from({ length: 14 }, (_, i) => {
     const a = (i / 14) * Math.PI * 2;
@@ -29,19 +31,27 @@ type Props = {
   onOpen: () => void;
   /** Who is waiting outside, for the button's accessible name. */
   from: string;
+  /** Where the carolers are standing. */
+  scene?: SceneId;
+  /** Goes up by one for each magic trick, to replay the flash. */
+  magic?: number;
   children: React.ReactNode;
 };
 
 /** An arched front door. The carolers stand outside; tapping opens it. */
-export function Door({ open, onOpen, from, children }: Props) {
+export function Door({ open, onOpen, from, scene = "porch", magic = 0, children }: Props) {
   return (
     <div className="relative">
       <div className="doorway" data-open={open}>
-        <div className="doorway-scene">
+        <div className="doorway-scene" data-scene={scene}>
+          <SceneBackdrop scene={scene} />
           {children}
-          <div aria-hidden="true" className="doormat">
-            Maligayang Pasko
-          </div>
+          {scene === "porch" ? (
+            <div aria-hidden="true" className="doormat">
+              Maligayang Pasko
+            </div>
+          ) : null}
+          {magic > 0 ? <span key={magic} aria-hidden="true" className="magic-flash" /> : null}
         </div>
         <button
           type="button"

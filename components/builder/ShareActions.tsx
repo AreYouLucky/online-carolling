@@ -2,15 +2,20 @@
 
 import { useRef, useState } from "react";
 
+/** Something to fix before the link can be shared, and the step (0-based) where it's fixed. */
+export type Missing = { text: string; step: number };
+
 type Props = {
   /** Path like /c?d=…, or null while the carol is not ready. */
   path: string | null;
   /** What still needs doing before the link can be shared. */
-  missing: string[];
+  missing: Missing[];
   from: string;
+  /** Jump to the step where something is fixed. */
+  onFix?: (step: number) => void;
 };
 
-export function ShareActions({ path, missing, from }: Props) {
+export function ShareActions({ path, missing, from, onFix }: Props) {
   const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -51,7 +56,18 @@ export function ShareActions({ path, missing, from }: Props) {
         <p className="font-extrabold">Almost there</p>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-soft">
           {missing.map((m) => (
-            <li key={m}>{m}</li>
+            <li key={m.text}>
+              {m.text}{" "}
+              {onFix ? (
+                <button
+                  type="button"
+                  onClick={() => onFix(m.step)}
+                  className="font-extrabold text-ink underline decoration-primary decoration-2 underline-offset-2"
+                >
+                  Go to step {m.step + 1}
+                </button>
+              ) : null}
+            </li>
           ))}
         </ul>
       </div>

@@ -1,0 +1,483 @@
+/* ------------------------------------------------------------------
+   Builder (/create) on the landing page's winter night (realm.css).
+   Inside the builder the accent is gold; the sender's colour theme
+   tints the dusk above, and the full preview shows it on the door
+   and the horizon (stage.css).
+------------------------------------------------------------------- */
+
+.builder {
+  --primary: var(--gold);
+  --primary-deep: var(--gold-deep);
+  --on-primary: #221a45;
+  --glow: rgb(233 201 131 / 0.28);
+  --surface: rgb(255 255 255 / 0.06);
+}
+
+.builder ::selection {
+  background: var(--gold);
+  color: #221a45;
+}
+
+/* The candy button becomes the gilded plaque from the landing page. */
+.builder .btn-candy {
+  background: linear-gradient(180deg, #fff3d2 0%, #f1d593 48%, #d6a956 100%);
+  color: #221a45;
+  font-family: var(--font-realm), Georgia, serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  padding-block: 0.85rem 0.8rem;
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.55),
+    0 0 0 1.5px var(--gold-deep),
+    0 8px 24px rgb(233 201 131 / 0.22);
+}
+.builder .btn-candy:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.7),
+    0 0 0 1.5px var(--gold),
+    0 12px 32px rgb(233 201 131 / 0.4);
+}
+.builder .btn-candy:active {
+  transform: translateY(1px);
+}
+
+.builder .btn-soft {
+  box-shadow: inset 0 0 0 1.5px rgb(233 201 131 / 0.35);
+}
+.builder .btn-soft:hover {
+  box-shadow: inset 0 0 0 1.5px var(--gold);
+}
+
+.builder :focus-visible {
+  outline-color: var(--gold-light);
+}
+
+/* ---------- Stepper: gold diamonds on a line that fills as you go ---------- */
+
+.stepper {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count, 5), minmax(0, 1fr));
+}
+.stepper::before,
+.stepper::after {
+  content: "";
+  position: absolute;
+  top: 1.25rem;
+  /* from the middle of the first stop to the middle of the last */
+  left: calc(50% / var(--count, 5));
+  right: calc(50% / var(--count, 5));
+  height: 2px;
+  margin-top: -1px;
+  background: rgb(233 201 131 / 0.2);
+}
+.stepper::after {
+  right: auto;
+  width: calc((100% - 100% / var(--count, 5)) * var(--progress, 0));
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-light));
+  box-shadow: 0 0 10px rgb(233 201 131 / 0.6);
+  transition: width 0.5s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.stepper-stop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  border-radius: 1rem;
+  cursor: pointer;
+}
+.stepper-stop:disabled {
+  cursor: not-allowed;
+}
+
+.stepper-dot {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin-top: 0.35rem;
+  border: 1.5px solid rgb(233 201 131 / 0.45);
+  background: linear-gradient(180deg, #2a2f6b, #181c48);
+  color: var(--ink-soft);
+  rotate: 45deg;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    scale 0.25s cubic-bezier(0.34, 1.6, 0.5, 1);
+}
+.stepper-dot > span {
+  rotate: -45deg;
+  font-family: var(--font-realm), Georgia, serif;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.stepper-label {
+  font-family: var(--font-realm), Georgia, serif;
+  font-size: 0.8rem;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  color: var(--ink-soft);
+}
+
+[data-state="current"] .stepper-dot {
+  border-color: var(--gold-light);
+  background: linear-gradient(180deg, #fff3d2, #f1d593 48%, #d6a956);
+  color: #221a45;
+  box-shadow:
+    0 0 0 4px rgb(15 20 51 / 0.9),
+    0 0 0 5px rgb(233 201 131 / 0.6),
+    0 0 22px rgb(233 201 131 / 0.55);
+  scale: 1.15;
+}
+[data-state="current"] .stepper-label {
+  color: var(--gold-light);
+  text-shadow: 0 0 12px rgb(233 201 131 / 0.45);
+}
+
+[data-state="done"] .stepper-dot {
+  border-color: var(--gold);
+  color: var(--gold-light);
+  box-shadow: 0 0 12px rgb(233 201 131 / 0.3);
+}
+[data-state="done"] .stepper-label {
+  color: var(--ink);
+}
+
+[data-state="locked"] .stepper-stop {
+  opacity: 0.45;
+}
+
+.stepper-stop:not(:disabled):hover .stepper-dot {
+  scale: 1.15;
+  border-color: var(--gold);
+}
+
+@media (min-width: 640px) {
+  .stepper-label {
+    font-size: 0.95rem;
+  }
+}
+
+/* ---------- The step itself ---------- */
+
+.step-panel {
+  animation: step-in 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.step-title {
+  font-family: var(--font-realm), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 4vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: var(--gold-light);
+  text-shadow: 0 0 18px rgb(233 201 131 / 0.3);
+}
+
+/* Labels and legends inside the steps read as gold, like the landing page's step titles. */
+.builder .step-panel label.block,
+.builder .step-panel legend,
+.builder .step-panel .font-extrabold.mb-1\.5 {
+  color: var(--gold-light);
+}
+
+.send-card {
+  padding: 1.25rem 1.4rem;
+  background:
+    radial-gradient(90% 80% at 50% 0%, rgb(233 201 131 / 0.1), transparent 70%),
+    rgb(15 20 51 / 0.55);
+  border: 1px solid rgb(233 201 131 / 0.35);
+}
+
+.step-blocked {
+  padding: 0.9rem 1.2rem;
+  border-radius: 1.25rem;
+  background: rgb(40 26 60 / 0.95);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 176 138 / 0.7),
+    0 10px 30px rgb(0 0 0 / 0.35);
+}
+.step-blocked > p {
+  color: var(--ember);
+}
+
+/* Back and Next ride along the bottom of the screen. */
+.stepper-dock {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 25;
+}
+
+.stepper-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem;
+  border-radius: 999px;
+  background: rgb(15 20 51 / 0.86);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 0 0 1.5px rgb(233 201 131 / 0.55),
+    0 0 0 4px rgb(15 20 51 / 0.6),
+    0 14px 30px rgb(0 0 0 / 0.35);
+}
+
+.stepper-count {
+  font-family: var(--font-realm), Georgia, serif;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+/* ---------- Scene cards: a live view of each place the carolers can start ---------- */
+
+.scene-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem 0.5rem 0.75rem;
+  border-radius: 1.25rem;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.scene-card:hover {
+  background: rgb(255 255 255 / 0.05);
+}
+.scene-card:has(:checked) {
+  background: rgb(233 201 131 / 0.08);
+  box-shadow:
+    inset 0 0 0 2px var(--gold),
+    0 0 22px rgb(233 201 131 / 0.25);
+}
+.scene-card:has(:focus-visible) {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+.scene-card-view {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 0.45rem;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  box-shadow: inset 0 0 0 1px rgb(233 201 131 / 0.35);
+}
+/* The frame sits over the drawing. */
+.scene-card-view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(233 201 131 / 0.35);
+}
+
+.scene-card-title {
+  padding-inline: 0.2rem;
+  font-family: var(--font-realm), Georgia, serif;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  color: var(--gold-light);
+}
+
+.scene-card-blurb {
+  padding-inline: 0.2rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+/* ---------- Live preview card: a gilded frame with cut corners ---------- */
+
+.porch-card {
+  --cut: 16px;
+  filter: drop-shadow(0 14px 28px rgb(0 0 0 / 0.4));
+}
+
+.porch-card-frame,
+.porch-card-inner {
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+}
+
+.porch-card-frame {
+  padding: 1.5px;
+  background: linear-gradient(160deg, var(--gold-light), var(--gold-deep) 45%, var(--gold) 100%);
+}
+
+.porch-card-inner {
+  --cut: 15px;
+  background:
+    radial-gradient(90% 40% at 50% 0%, rgb(233 201 131 / 0.12), transparent 70%),
+    linear-gradient(180deg, #252b62 0%, #171c45 70%, #12163a 100%);
+}
+
+.porch-card-title {
+  font-family: var(--font-realm), Georgia, serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  color: var(--gold-light);
+}
+
+.live-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+  rotate: 45deg;
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  animation: live-ping 1.8s ease-out infinite;
+}
+
+@keyframes live-ping {
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* The night porch the recipient sees once the door opens, in miniature. */
+.mini-porch {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  margin-inline: 1.25rem;
+  overflow: hidden;
+  border-radius: 999px 999px 14px 14px / 46% 46% 14px 14px;
+  box-shadow:
+    0 0 0 1.5px var(--gold),
+    0 0 0 5px rgb(15 20 51 / 0.9),
+    0 0 0 6px rgb(233 201 131 / 0.35),
+    0 0 30px rgb(233 201 131 / 0.15);
+  background:
+    radial-gradient(circle at 50% 12%, rgb(255 232 160 / 0.5), transparent 45%),
+    radial-gradient(1.6px 1.6px at 18% 22%, #fff 60%, transparent 70%),
+    radial-gradient(1.4px 1.4px at 78% 18%, #fff 60%, transparent 70%),
+    radial-gradient(1.2px 1.2px at 64% 34%, #fff 60%, transparent 70%),
+    radial-gradient(1.4px 1.4px at 32% 40%, #fff 60%, transparent 70%),
+    linear-gradient(#1b2150, #2b2360 60%, #4a3358 60%, #3b2a48);
+}
+
+.mini-porch-choir {
+  position: absolute;
+  inset-inline: 6%;
+  bottom: 17%;
+}
+
+.mini-porch-mat {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  translate: -50% 0;
+  width: 56%;
+  padding: 0.2em 0;
+  border-radius: 8px;
+  background: repeating-linear-gradient(90deg, #8c5a33 0 6px, #7a4c2a 6px 12px);
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.15);
+  color: #ffe9c4;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---------- Full-screen preview: the same night stage the recipient gets (stage.css) ---------- */
+
+.preview-dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--night);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+.preview-dialog[open] {
+  animation: preview-in 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.preview-dialog::backdrop {
+  background: rgb(5 8 25 / 0.6);
+}
+
+@keyframes preview-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+}
+
+/* The page behind stays put while the preview is open. */
+html:has(.preview-dialog[open]) {
+  overflow: hidden;
+}
+
+.preview-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 1.25rem;
+  background: rgb(15 20 51 / 0.82);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgb(233 201 131 / 0.3);
+}
+.preview-bar .btn-soft {
+  box-shadow: inset 0 0 0 1.5px rgb(233 201 131 / 0.45);
+}
+
+.preview-badge {
+  margin-right: 0.6rem;
+  padding: 0.2em 0.7em;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff3d2, #f1d593 48%, #d6a956);
+  color: #221a45;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot::after,
+  .step-panel,
+  .preview-dialog[open] {
+    animation: none;
+  }
+}

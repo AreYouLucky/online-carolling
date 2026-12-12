@@ -150,6 +150,26 @@ describe("decode cleans what it accepts", () => {
   });
 });
 
+describe("starting scene", () => {
+  it("round-trips a chosen scene", () => {
+    const carol: CarolPayload = { ...sample, sc: "disco" };
+    assert.deepEqual(decodeCarol(encodeCarol(carol)), carol);
+  });
+
+  it("leaves the front porch out of the link", () => {
+    const json = JSON.parse(Buffer.from(encodeCarol({ ...sample, sc: "porch" }), "base64url").toString());
+    assert.equal(json.sc, undefined);
+    assert.equal(decodeCarol(encodeCarol({ ...sample, sc: "porch" }))?.sc, undefined);
+  });
+
+  it("starts an old link or an unknown scene on the porch", () => {
+    assert.equal(decodeCarol(rawLink(sample))?.sc, undefined);
+    const carol = decodeCarol(rawLink({ ...sample, sc: "moon-base" }));
+    assert.ok(carol);
+    assert.equal(carol.sc, undefined);
+  });
+});
+
 describe("pamasko by GCash / Maya number", () => {
   const withWallet = { ...sample, p: undefined, w: "gcash" as const, n: "09171234567" };
 

@@ -183,44 +183,6 @@ body {
 }
 
 /* ------------------------------------------------------------------
-   Long-form pages (about, privacy, contact)
-------------------------------------------------------------------- */
-.page-text {
-  max-width: 68ch;
-  font-size: 1.0625rem;
-  line-height: 1.7;
-}
-.page-text h2 {
-  margin-top: 2.5rem;
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  line-height: 1.2;
-}
-.page-text p,
-.page-text ul {
-  margin-top: 0.9rem;
-}
-.page-text ul {
-  padding-left: 1.25rem;
-  list-style: disc;
-}
-.page-text li + li {
-  margin-top: 0.35rem;
-}
-.page-text a {
-  font-weight: 800;
-  text-decoration: underline;
-  text-decoration-color: var(--primary);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-.page-text .lead {
-  margin-top: 0.75rem;
-  color: var(--ink-soft);
-  font-size: 1.2rem;
-}
-
-/* ------------------------------------------------------------------
    Ornament theme switcher
 ------------------------------------------------------------------- */
 .ornament {
@@ -713,6 +675,210 @@ body {
   from {
     opacity: 0;
     transform: translateY(10px) scale(0.6);
+  }
+}
+
+/* ------------------------------------------------------------------
+   The band, the dance moves and the scenes behind the door
+------------------------------------------------------------------- */
+
+/* Dance moves (components/performance/dance.ts) turn each singer around their middle. */
+.singer {
+  transform-origin: 50% 60%;
+}
+
+/* Instruments sway gently, then play along to the beat while the choir sings. */
+.instrument {
+  overflow: visible;
+  transform-origin: 50% 85%;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.28));
+  animation: inst-idle 2.4s ease-in-out infinite alternate;
+}
+.singer[data-state="sing"] .instrument[data-kind="tambourine"] {
+  transform-origin: 35% 80%;
+  animation: inst-shake var(--beat, 0.5s) ease-in-out infinite alternate;
+}
+.singer[data-state="sing"] .instrument[data-kind="drum"] {
+  transform-origin: 50% 100%;
+  animation: inst-hit var(--beat, 0.5s) ease-out infinite;
+}
+.singer[data-state="sing"] .instrument[data-kind="maracas"] {
+  animation: inst-shake calc(var(--beat, 0.5s) / 2) ease-in-out infinite alternate;
+}
+.singer[data-state="sing"] .instrument[data-kind="bells"] {
+  transform-origin: 50% 10%;
+  animation: inst-swing var(--beat, 0.5s) ease-in-out infinite alternate;
+}
+
+@keyframes inst-idle {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@keyframes inst-shake {
+  from {
+    transform: rotate(-20deg) translateY(2%);
+  }
+  to {
+    transform: rotate(18deg) translateY(-6%);
+  }
+}
+@keyframes inst-hit {
+  0% {
+    transform: none;
+  }
+  14% {
+    transform: translateY(5%) scale(1.06, 0.9);
+  }
+  45%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes inst-swing {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+
+/* Each scene fades in as the magic flash clears. */
+.scene-backdrop {
+  animation: scene-in 0.6s ease-out;
+}
+@keyframes scene-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.magic-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 62%, #ffffff 0, #fff1c9 26%, rgb(255 215 120 / 0.65) 52%, transparent 78%);
+  animation: magic-flash 0.95s ease-out both;
+}
+@keyframes magic-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  33% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+.scene-twinkle {
+  animation: scene-twinkle 2.4s ease-in-out infinite alternate;
+}
+.scene-bulb {
+  animation: scene-bulb 1.4s ease-in-out infinite alternate;
+}
+.scene-swing {
+  animation: scene-swing 3s ease-in-out infinite alternate;
+}
+.scene-float {
+  animation: scene-float 2.6s ease-in-out infinite alternate;
+}
+.scene-glow {
+  animation: scene-bulb 2s ease-in-out infinite alternate;
+}
+.scene-aurora {
+  animation: scene-aurora 7s ease-in-out infinite alternate;
+}
+.scene-snow > circle {
+  animation: scene-snow 7s linear infinite;
+}
+.scene-beam {
+  animation: scene-beam 3.6s ease-in-out infinite alternate;
+}
+.scene-ball {
+  animation: scene-ball 0.9s steps(2) infinite;
+}
+.scene-tile {
+  animation: scene-tile 1s steps(2) infinite;
+}
+
+@keyframes scene-twinkle {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes scene-bulb {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes scene-swing {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes scene-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-7px);
+  }
+}
+@keyframes scene-aurora {
+  from {
+    transform: translateX(-12px);
+    opacity: 0.75;
+  }
+  to {
+    transform: translateX(12px);
+    opacity: 1;
+  }
+}
+@keyframes scene-snow {
+  to {
+    transform: translateY(720px);
+  }
+}
+@keyframes scene-beam {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+@keyframes scene-ball {
+  to {
+    filter: brightness(1.35);
+  }
+}
+@keyframes scene-tile {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.9;
   }
 }
 

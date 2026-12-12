@@ -1,4 +1,6 @@
 import { Character } from "@/components/Character";
+import { Instrument } from "@/components/Instrument";
+import { instrumentAt } from "@/lib/band";
 import { getCharacter } from "@/lib/characters";
 
 type Props = {
@@ -12,9 +14,15 @@ type Props = {
   floor?: boolean;
   /** Load the singers right away (they're visible on first paint). */
   eager?: boolean;
+  /** Give each caroler their instrument (lib/band.ts). */
+  band?: boolean;
 };
 
-/** The carolers standing side by side on a little stage. */
+/**
+ * The carolers standing side by side on a little stage. Each stands in a
+ * `.singer` box, so dance moves (on the box) and their own idle move (on the
+ * character) can play at the same time.
+ */
 export function Choir({
   ids,
   state = "idle",
@@ -23,6 +31,7 @@ export function Choir({
   size = "w-1/4 max-w-28",
   floor = true,
   eager = false,
+  band = false,
 }: Props) {
   const singers = ids.map(getCharacter).filter((c) => c !== undefined);
   return (
@@ -32,14 +41,18 @@ export function Choir({
     >
       <div className="relative z-10 flex items-end justify-center gap-1 sm:gap-2">
         {singers.map((c, i) => (
-          <Character
-            key={c.id}
-            character={c}
-            state={state}
-            delay={state === "sing" ? 0 : i * 230}
-            className={size}
-            eager={eager}
-          />
+          <div key={c.id} className={`singer relative ${size}`} data-state={state}>
+            <Character
+              character={c}
+              state={state}
+              delay={state === "sing" ? 0 : i * 230}
+              className="w-full"
+              eager={eager}
+            />
+            {band ? (
+              <Instrument kind={instrumentAt(i)} className="absolute right-[-8%] bottom-[2%] w-[46%]" />
+            ) : null}
+          </div>
         ))}
       </div>
       {floor ? (

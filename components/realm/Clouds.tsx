@@ -80,7 +80,8 @@ function curlPath([cx, cy, r]: Puff) {
   }).join(" ");
 }
 
-function CloudArt({
+/** The gold-edged cloud drawing, for the left edge (mirrored for the right). */
+export function CloudArt({
   mirrored,
   idPrefix,
 }: {

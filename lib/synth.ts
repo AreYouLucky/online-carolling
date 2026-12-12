@@ -7,12 +7,16 @@
  * - tenor   : a soft filtered square an octave down
  * - bass    : a plucked note on each bar's downbeat
  * - bells   : sleigh-bell ticks on the beat for the faster carols
+ * - band    : the instruments the carolers carry (lib/band.ts): tambourine on
+ *             the backbeat, a tin-can drum on the downbeat, maracas on every
+ *             half beat, jingle bells on the beat
  *
  * Notes are scheduled a little ahead of time (lookahead scheduler), so timing
  * stays tight even if the main thread is busy. Call `start()` from a tap/click:
  * browsers only allow sound after a user gesture.
  */
 import type { Carol } from "./carols";
+import type { Instrument } from "./band";
 import type { VoicePart } from "./characters";
 import { midiToFrequency } from "./music";
 import { buildTimeline, type TimedNote, type Timeline } from "./timeline";
@@ -62,6 +66,8 @@ export type PlayerOptions = {
   toBeat?: number;
   /** Seconds between start() and the first beat. */
   delay?: number;
+  /** The instruments the carolers carry; each plays along softly. */
+  band?: readonly Instrument[];
   /** Master volume, 0–1. Defaults to 1. */
   volume?: number;
   onEnd?: () => void;
@@ -73,6 +79,7 @@ const LOOKAHEAD_HIDDEN = 1.5;
 export class CarolPlayer {
   readonly timeline: Timeline;
   private readonly parts: Set<VoicePart>;
+  private readonly band: Set<Instrument>;
   private readonly endBeat: number;
   private readonly spb: number;
   private ctx: AudioContext | null = null;
@@ -83,6 +90,7 @@ export class CarolPlayer {
   private melodyIndex = 0;
   private bassIndex = 0;
   private bellBeat = 0;
+  private bandStep = 0;
   private timer: number | undefined;
   private muted = false;
   private done = false;
@@ -93,6 +101,7 @@ export class CarolPlayer {
   ) {
     this.timeline = buildTimeline(carol);
     this.parts = new Set(options.parts);
+    this.band = new Set(options.band ?? []);
     this.endBeat = Math.min(options.toBeat ?? this.timeline.total, this.timeline.total);
     this.spb = 60 / carol.bpm;
   }
@@ -193,7 +202,16 @@ export class CarolPlayer {
       }
     }
 
-    if (this.timeline.bpm >= 130) {
+    if (this.band.size) {
+      // Half-beat steps from the first beat to the end.
+      while (this.bandStep / 2 < this.endBeat - 1e-6 && this.time(this.bandStep / 2) <= horizon) {
+        this.playBand(this.bandStep);
+        this.bandStep += 1;
+      }
+    }
+
+    // Sleigh bells for the faster carols, unless a caroler already has jingle bells.
+    if (this.timeline.bpm >= 130 && !this.band.has("bells")) {
       while (this.bellBeat < this.endBeat - 1e-6 && this.time(this.bellBeat) <= horizon) {
         const strong = this.bellBeat % this.timeline.meter === 0;
         this.bells(this.time(this.bellBeat), strong ? 0.07 : 0.035);
@@ -264,6 +282,69 @@ export class CarolPlayer {
     osc.start(t);
     osc.stop(end);
     osc.onended = () => env.disconnect();
+  }
+
+  /** One half-beat of the carolers' band. */
+  private playBand(step: number) {
+    const beat = step / 2;
+    const t = this.time(beat);
+    const onBeat = step % 2 === 0;
+    const { meter, pickup } = this.timeline;
+    const inBar = (((beat - pickup) % meter) + meter) % meter;
+    const downbeat = onBeat && inBar < 1e-6;
+    const middle = onBeat && meter === 4 && Math.abs(inBar - 2) < 1e-6;
+
+    if (this.band.has("drum") && (downbeat || middle)) this.thump(t, downbeat ? 0.26 : 0.14);
+    if (this.band.has("tambourine") && onBeat && !downbeat) this.jingle(t, 0.05);
+    if (this.band.has("maracas")) this.shaker(t, onBeat ? 0.016 : 0.026);
+    if (this.band.has("bells") && onBeat) this.bells(t, downbeat ? 0.06 : 0.035);
+  }
+
+  /** A tin-can drum: a low sine that drops in pitch. */
+  private thump(t: number, gain: number) {
+    const ctx = this.ctx!;
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(150, t);
+    osc.frequency.exponentialRampToValueAtTime(55, t + 0.16);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(gain, t + 0.005);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    osc.connect(env).connect(this.bus!);
+    osc.start(t);
+    osc.stop(t + 0.25);
+    osc.onended = () => env.disconnect();
+  }
+
+  /** Filtered noise: the body of the tambourine and maracas sounds. */
+  private noise(t: number, gain: number, type: BiquadFilterType, frequency: number, length: number, q = 1) {
+    const ctx = this.ctx!;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(ctx);
+    const filter = ctx.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.value = frequency;
+    filter.Q.value = q;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(gain, t + 0.003);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    src.connect(filter).connect(env).connect(this.bus!);
+    src.start(t);
+    src.stop(t + length + 0.02);
+    src.onended = () => env.disconnect();
+  }
+
+  /** Tambourine: a bright rattle of jingles. */
+  private jingle(t: number, gain: number) {
+    this.noise(t, gain, "bandpass", 9000, 0.16, 1.5);
+    this.noise(t + 0.018, gain * 0.6, "highpass", 6500, 0.1);
+  }
+
+  /** Maracas: a short dry shake. */
+  private shaker(t: number, gain: number) {
+    this.noise(t, gain, "bandpass", 5200, 0.07, 0.9);
   }
 
   private bells(t: number, gain: number) {

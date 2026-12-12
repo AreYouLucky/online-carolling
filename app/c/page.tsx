@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { CarolView } from "@/components/performance/CarolView";
+import { StageBackdrop } from "@/components/performance/StageBackdrop";
 import { getCarol } from "@/lib/carols";
 import { decodeCarol, encodeCarol } from "@/lib/payload";
 import { SITE_NAME } from "@/lib/site";
+import "../realm.css";
+import "../info.css";
+import "../stage.css";
 
 /**
  * Link previews (Messenger, Viber, WhatsApp…) read these tags. They come from
@@ -46,10 +50,13 @@ async function RequestTime() {
 
 export default function CarolPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8">
-      <Suspense fallback={<p className="text-center text-lg text-ink-soft">Knock knock… 🚪</p>}>
-        <CarolView />
-      </Suspense>
+    <main className="realm stage-page relative flex flex-1 flex-col">
+      <StageBackdrop />
+      <div className="relative z-10 mx-auto w-full max-w-3xl px-5 pt-8 pb-14 sm:px-8">
+        <Suspense fallback={<p className="info-eyebrow mt-24 text-center">Knock knock…</p>}>
+          <CarolView />
+        </Suspense>
+      </div>
       <Suspense fallback={null}>
         <RequestTime />
       </Suspense>

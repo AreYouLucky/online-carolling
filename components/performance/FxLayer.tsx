@@ -9,10 +9,12 @@ export type FxHandle = {
   candy(from: DOMRect, to: DOMRect): void;
   /** A little puff of hearts. */
   hearts(at: DOMRect): void;
+  /** A magic burst of gold stars from the middle of an element. */
+  sparkles(at: DOMRect): void;
 };
 
 type Particle = {
-  kind: "paper" | "candy" | "heart";
+  kind: "paper" | "candy" | "heart" | "star";
   x: number;
   y: number;
   vx: number;
@@ -96,6 +98,20 @@ export function FxLayer({ ref }: { ref: Ref<FxHandle> }) {
           ctx.fillRect(-p.size / 2, -p.size * 0.3, p.size * Math.abs(Math.cos(p.age * 0.12)), p.size * 0.6);
         } else if (p.kind === "candy" && candyImage.current?.complete) {
           ctx.drawImage(candyImage.current, -p.size / 2, -p.size / 2, p.size, p.size);
+        } else if (p.kind === "star") {
+          // a four-point twinkle with a soft glow
+          const r = p.size / 2;
+          ctx.fillStyle = p.color ?? "#ffe39a";
+          ctx.shadowColor = p.color ?? "#ffe39a";
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const a = (Math.PI / 4) * i;
+            const d = i % 2 === 0 ? r : r * 0.28;
+            ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
+          }
+          ctx.closePath();
+          ctx.fill();
         } else if (p.kind === "heart") {
           ctx.font = `${p.size}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
           ctx.textAlign = "center";
@@ -135,8 +151,36 @@ export function FxLayer({ ref }: { ref: Ref<FxHandle> }) {
       );
     };
 
+    const sparkles = (at: DOMRect) => {
+      if (reduceMotion()) return;
+      const { x, y } = centre(at);
+      const colours = ["#fff1c9", "#ffe39a", "#ffd36b", "#ffffff", "#bfe9ff"];
+      add(
+        Array.from({ length: 42 }, () => {
+          const angle = random(0, Math.PI * 2);
+          const speed = random(2.5, 8);
+          return {
+            kind: "star" as const,
+            x: x + random(-12, 12),
+            y: y + random(-12, 12),
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.5,
+            gravity: 0.05,
+            drag: 0.95,
+            rot: random(0, Math.PI),
+            spin: random(-0.12, 0.12),
+            size: random(10, 22),
+            age: 0,
+            life: random(45, 75),
+            color: colours[Math.floor(Math.random() * colours.length)],
+          };
+        }),
+      );
+    };
+
     return {
       hearts,
+      sparkles,
 
       confetti() {
         if (reduceMotion()) return;
