@@ -57,13 +57,13 @@ export default function Home() {
         <CloudBank side="left" />
         <CloudBank side="right" />
 
-        <div className="realm-hero-content relative z-10 mx-auto flex max-w-5xl flex-col items-center px-5 pt-14 text-center">
-          <div className="realm-relic relative w-44 sm:w-56">
+        <div className="realm-hero-content relative z-10 mx-auto flex max-w-5xl flex-col items-center px-5 pt-10 text-center sm:pt-14">
+          <div className="realm-relic relative w-32 sm:w-56">
             <CarolSigil className="realm-sigil" />
             <Parol className="relative w-full" />
           </div>
 
-          <h1 className="realm-title mt-10 text-[clamp(2.3rem,10.4vw,6.6rem)]">Namamasko po!</h1>
+          <h1 className="realm-title mt-8 text-[clamp(2.3rem,10.4vw,6.6rem)] sm:mt-10">Namamasko po!</h1>
           <Flourish className="realm-fade mt-4 w-60 [--d:1.2s]" />
 
           <p className="realm-fade mt-6 max-w-[36ch] text-lg leading-relaxed text-ink-soft [--d:1.3s] sm:text-xl">
@@ -71,7 +71,7 @@ export default function Home() {
             knocks and starts to sing.
           </p>
 
-          <Link href="/create" className="realm-cta realm-fade mt-10 [--d:1.45s]">
+          <Link href="/create" className="realm-cta realm-fade mt-8 [--d:1.45s] sm:mt-10">
             Start a carol
           </Link>
         </div>
