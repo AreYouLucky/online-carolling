@@ -1,0 +1,76 @@
+/* ------------------------------------------------------------------
+   About page: the pieces only it uses. Shared info-page styles are in
+   ../info.css, the night itself in ../realm.css.
+------------------------------------------------------------------- */
+
+/* "Namamasko po!" as a gold call-out between paragraphs */
+.info-prose .about-callout {
+  margin-block: 1.4rem;
+  text-align: center;
+  font-family: var(--font-realm), Georgia, serif;
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  line-height: 1.1;
+  background: linear-gradient(180deg, #fffaf0 0%, var(--gold-light) 35%, var(--gold) 70%, var(--gold-deep) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 16px rgb(233 201 131 / 0.3));
+}
+
+/* ---------- The whole choir standing in a row ---------- */
+
+.about-choir {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 0.25rem;
+  padding: 1.25rem 0.5rem 0.75rem;
+  border-bottom: 1px solid rgb(233 201 131 / 0.35);
+  background: radial-gradient(70% 90% at 50% 100%, rgb(233 201 131 / 0.12), transparent 70%);
+}
+.about-choir > li {
+  width: clamp(3.6rem, 15vw, 5.25rem);
+}
+
+/* ---------- Songbook: one plaque per carol ---------- */
+
+.about-songbook {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.15rem;
+  background: rgb(23 28 69 / 0.72);
+  border: 1px solid rgb(233 201 131 / 0.32);
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.about-songbook:hover {
+  border-color: rgb(233 201 131 / 0.7);
+  background: rgb(33 38 88 / 0.8);
+}
+
+.about-note {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border: 1.5px solid var(--gold);
+  background: linear-gradient(180deg, #2a2f6b, #181c48);
+  color: var(--gold-light);
+  font-size: 1.1rem;
+  box-shadow: 0 0 10px rgb(233 201 131 / 0.25);
+  rotate: 45deg;
+}
+.about-note > span {
+  rotate: -45deg;
+}
+
+@supports (animation-timeline: view()) {
+  .about-songbook {
+    animation: info-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 30%;
+  }
+}

@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
+import { ElementSigil } from "@/components/realm/ElementSigil";
+import { GildedCard, PageHero, Panel, SectionHeading, elementColor } from "@/components/realm/InfoPage";
+import { pageMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL, CONTACT_NAME, CONTACT_PHONE, telHref } from "@/lib/site";
+import "../realm.css";
+import "../info.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "Contact",
@@ -11,48 +15,88 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function ContactPage() {
+  const hasContact = Boolean(CONTACT_EMAIL || CONTACT_PHONE);
+
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 py-14 sm:px-8">
-      <article className="page-text">
-        <h1 className="font-display text-4xl sm:text-5xl">Contact</h1>
-        <p className="lead">Questions, carol requests or a note that sounds off? We&rsquo;d love to hear it.</p>
+    <main className="realm flex flex-1 flex-col">
+      <PageHero
+        eyebrow="Say hello"
+        title="Contact"
+        footnote={CONTACT_NAME ? <>E-Caroling is made by {CONTACT_NAME}</> : undefined}
+      >
+        Questions, carol requests or a note that sounds off? We&rsquo;d love to hear it.
+      </PageHero>
 
-        {CONTACT_NAME ? <p>E-Caroling is made by {CONTACT_NAME}.</p> : null}
+      {/* How to reach us */}
+      <section aria-labelledby="reach" className="mx-auto w-full max-w-4xl px-5 pt-14 sm:px-8">
+        <SectionHeading id="reach">Send us a note</SectionHeading>
 
-        {CONTACT_EMAIL || CONTACT_PHONE ? (
+        {hasContact ? (
           <>
-            <ul>
+            <ul className="mx-auto mt-12 grid max-w-3xl gap-5 sm:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]">
               {CONTACT_EMAIL ? (
-                <li>
-                  Email: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-                </li>
+                <GildedCard element="frost" title="Email">
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="info-contact-link">
+                    {CONTACT_EMAIL}
+                  </a>
+                </GildedCard>
               ) : null}
               {CONTACT_PHONE ? (
-                <li>
-                  Phone: <a href={telHref(CONTACT_PHONE)}>{CONTACT_PHONE}</a>
-                </li>
+                <GildedCard element="ember" title="Phone">
+                  <a href={telHref(CONTACT_PHONE)} className="info-contact-link">
+                    {CONTACT_PHONE}
+                  </a>
+                </GildedCard>
               ) : null}
             </ul>
-            <p>We usually reply within a few days, a little slower around Christmas Eve. 🎄</p>
+            <p className="mt-8 text-center text-ink-soft">
+              We usually reply within a few days, a little slower around Christmas Eve. 🎄
+            </p>
           </>
         ) : (
-          <p>Our contact details are being set up. Please check back soon.</p>
+          <Panel className="mx-auto mt-12 max-w-2xl text-center">
+            <p className="text-ink-soft">Our contact details are being set up. Please check back soon.</p>
+          </Panel>
         )}
+      </section>
 
-        <h2>Helpful things to include</h2>
-        <ul>
-          <li>For a sound problem: which carol, and roughly which line.</li>
-          <li>For a broken carol link: what the page showed. Please don&rsquo;t send the link if your note is private.</li>
-          <li>For a carol request: its name. It needs to be in the public domain, so most modern songs can&rsquo;t be added.</li>
+      {/* What to put in the message */}
+      <section aria-labelledby="helpful" className="mx-auto w-full max-w-5xl px-5 pt-24 sm:px-8">
+        <SectionHeading id="helpful">Helpful things to include</SectionHeading>
+
+        <ul className="mt-12 grid gap-5 sm:grid-cols-3">
+          <GildedCard element="starlight" title="A sound problem">
+            <p>Which carol, and roughly which line.</p>
+          </GildedCard>
+          <GildedCard element="frost" title="A broken carol link">
+            <p>What the page showed. Please don&rsquo;t send the link if your note is private.</p>
+          </GildedCard>
+          <GildedCard element="pine" title="A carol request">
+            <p>
+              Its name. It needs to be in the public domain, so most modern songs can&rsquo;t be added.
+            </p>
+          </GildedCard>
         </ul>
+      </section>
 
-        <h2>About payments</h2>
-        <p>
-          Pamasko links go to the carol sender&rsquo;s own payment service. We can&rsquo;t see or refund
-          payments, so for money questions please contact the sender or that service. More on the{" "}
-          <Link href="/privacy">privacy page</Link>.
-        </p>
-      </article>
+      {/* Payments */}
+      <section aria-labelledby="payments" className="mx-auto w-full max-w-3xl px-5 pt-24 pb-14 sm:px-8">
+        <Panel className="info-rise">
+          <h2
+            id="payments"
+            className="info-panel-title"
+            style={{ "--el": elementColor("ember") } as React.CSSProperties}
+          >
+            <ElementSigil element="ember" />
+            About payments
+          </h2>
+          <p>
+            Pamasko links go to the carol sender&rsquo;s own payment service. We can&rsquo;t see or refund
+            payments, so for money questions please contact the sender or that service. More on the{" "}
+            <Link href="/privacy">privacy page</Link>.
+          </p>
+        </Panel>
+      </section>
     </main>
   );
 }

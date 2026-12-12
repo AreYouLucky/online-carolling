@@ -1,0 +1,237 @@
+/* ------------------------------------------------------------------
+   Info pages (About, Privacy, Contact): the landing page's winter night
+   from realm.css, plus the pieces these pages share.
+------------------------------------------------------------------- */
+
+.info-eyebrow {
+  font-family: var(--font-realm), Georgia, serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow: 0 0 12px rgb(233 201 131 / 0.45);
+}
+
+.info-footnote {
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  color: rgb(233 201 131 / 0.75);
+}
+
+/* On phones the moon sits small in the corner, clear of the title. */
+@media (max-width: 639px) {
+  .info-hero .moon {
+    top: 80px;
+    right: 3%;
+    width: 58px;
+  }
+}
+
+/* The slim sky keeps a smaller moon tucked in the corner. */
+.info-hero[data-compact] .moon {
+  top: 84px;
+  width: clamp(58px, 7vw, 108px);
+}
+/* On wide screens the slim horizon would clip the far peaks flat, so only the near ridge shows. */
+@media (min-width: 768px) {
+  .info-hero[data-compact] .horizon-far {
+    display: none;
+  }
+}
+
+/* ---------- Body text inside the gilded panels ---------- */
+
+.info-prose {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+.info-prose p + p,
+.info-prose p + ul,
+.info-prose ul + p {
+  margin-top: 1rem;
+}
+.info-prose strong,
+.info-prose em {
+  color: var(--gold-light);
+}
+.info-prose strong {
+  font-weight: 700;
+}
+
+/* Bullets are small gold diamonds. */
+.info-prose ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.info-prose ul > li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+.info-prose ul > li::before {
+  content: "";
+  position: absolute;
+  top: 0.68em;
+  left: 0.25rem;
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  box-shadow: 0 0 6px rgb(233 201 131 / 0.7);
+  rotate: 45deg;
+}
+
+.info-prose a:not(.realm-cta) {
+  color: var(--gold-light);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  transition:
+    color 0.15s ease,
+    text-shadow 0.15s ease;
+}
+.info-prose a:not(.realm-cta):hover {
+  color: #fff;
+  text-shadow: 0 0 10px rgb(233 201 131 / 0.6);
+}
+.info-prose a:not(.realm-cta):focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* A heading inside a panel, with its element emblem beside it. */
+.info-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  font-family: var(--font-realm), Georgia, serif;
+  font-size: clamp(1.45rem, 3.4vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--gold-light);
+}
+.info-panel-title > svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--el, var(--gold));
+  filter: drop-shadow(0 0 6px var(--el, var(--gold)));
+}
+
+/* ---------- Cut-corner gilded cards (the roster card's frame) ---------- */
+
+.gilded-card {
+  --cut: 14px;
+  filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.35));
+  transition:
+    transform 0.25s ease,
+    filter 0.25s ease;
+}
+.gilded-card:hover {
+  transform: translateY(-4px);
+  filter: drop-shadow(0 0 16px color-mix(in oklab, var(--el), transparent 50%))
+    drop-shadow(0 10px 20px rgb(0 0 0 / 0.4));
+}
+
+.gilded-card-frame,
+.gilded-card-inner {
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+}
+
+.gilded-card-frame {
+  height: 100%;
+  padding: 1.5px;
+  background: linear-gradient(160deg, var(--gold-light), var(--gold-deep) 45%, var(--gold) 100%);
+}
+
+.gilded-card-inner {
+  --cut: 13px;
+  height: 100%;
+  padding: 1.75rem 1.5rem 1.9rem;
+  background:
+    radial-gradient(90% 60% at 50% 0%, color-mix(in oklab, var(--el), transparent 72%), transparent 72%),
+    linear-gradient(180deg, #252b62 0%, #171c45 70%, #12163a 100%);
+}
+
+.gilded-card-sigil {
+  width: 30px;
+  height: 30px;
+  color: var(--el);
+  filter: drop-shadow(0 0 8px var(--el));
+}
+
+/* The email address or number on a Contact card */
+.info-prose .info-contact-link {
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* ---------- Jump links under the hero (Privacy) ---------- */
+
+.info-toc {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.info-toc a {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border: 1px solid rgb(233 201 131 / 0.4);
+  border-radius: 999px;
+  background: rgb(23 28 69 / 0.7);
+  color: var(--gold-light);
+  font-family: var(--font-realm), Georgia, serif;
+  font-size: 0.95rem;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.info-toc a:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 14px rgb(233 201 131 / 0.3);
+}
+.info-toc a:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+/* Jump targets clear the top of the screen. */
+.realm [id] {
+  scroll-margin-top: 1.5rem;
+}
+
+/* ---------- Scroll reveal ---------- */
+
+@supports (animation-timeline: view()) {
+  .gilded-card-frame,
+  .info-rise {
+    animation: info-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 25%;
+  }
+}
+
+@keyframes info-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
