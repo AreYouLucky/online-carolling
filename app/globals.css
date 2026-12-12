@@ -1,26 +1,766 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* ------------------------------------------------------------------
+   Theme tokens → Tailwind utilities (bg-paper, text-ink, bg-primary…)
+------------------------------------------------------------------- */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-primary: var(--primary);
+  --color-primary-deep: var(--primary-deep);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --font-display: var(--font-bagel), var(--font-nunito), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Candy Cane is the default, so it also lives on :root. */
+:root,
+[data-theme="candy"] {
+  --paper: #fff4f1;
+  --ink: #3a1418;
+  --ink-soft: #7a3b40;
+  --primary: #d7263d;
+  --on-primary: #ffffff;
+  --accent: #1f7a6d;
+  --bulb: #f2b632;
+  --snow: #f0b3b9;
+  --glow: rgb(215 38 61 / 0.32);
+  --surface: rgb(255 255 255 / 0.72);
+  color-scheme: light;
+}
+
+[data-theme="mint"] {
+  --paper: #eefcf8;
+  --ink: #0f3236;
+  --ink-soft: #3d6a6c;
+  --primary: #1fb5a6;
+  --on-primary: #06302c;
+  --accent: #4b6fd6;
+  --bulb: #ffd166;
+  --snow: #a9d9ea;
+  --glow: rgb(31 181 166 / 0.35);
+  --surface: rgb(255 255 255 / 0.72);
+  color-scheme: light;
+}
+
+[data-theme="strawberry"] {
+  --paper: #fff1f6;
+  --ink: #4a1530;
+  --ink-soft: #8a4a68;
+  --primary: #ff5c9d;
+  --on-primary: #3d0a22;
+  --accent: #c27a00;
+  --bulb: #8fd3ff;
+  --snow: #ffbcd6;
+  --glow: rgb(255 92 157 / 0.35);
+  --surface: rgb(255 255 255 / 0.72);
+  color-scheme: light;
+}
+
+[data-theme="ginger"] {
+  --paper: #fff6e8;
+  --ink: #3a2111;
+  --ink-soft: #7a5236;
+  --primary: #a8551a;
+  --on-primary: #ffffff;
+  --accent: #c0392b;
+  --bulb: #3f9b5c;
+  --snow: #e6c79c;
+  --glow: rgb(214 140 60 / 0.35);
+  --surface: rgb(255 255 255 / 0.65);
+  color-scheme: light;
+}
+
+[data-theme="parol"] {
+  --paper: #0d1330;
+  --ink: #f6f1ff;
+  --ink-soft: #b9b6dc;
+  --primary: #ffc94a;
+  --on-primary: #1a1300;
+  --accent: #ff6b8b;
+  --bulb: #6fe3ff;
+  --snow: #ffffff;
+  --glow: rgb(255 201 74 / 0.5);
+  --surface: rgb(255 255 255 / 0.07);
+  color-scheme: dark;
+}
+
+/* Derived tokens, resolved against whichever theme is active. */
+html {
+  --primary-deep: color-mix(in oklab, var(--primary), black 30%);
+  --wire: color-mix(in oklab, var(--ink), transparent 35%);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  transition:
+    background-color 0.45s ease,
+    color 0.45s ease;
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------
+   Chunky "candy" button: a deep lip underneath that squishes on press
+------------------------------------------------------------------- */
+@utility btn-candy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.95rem 2rem 0.8rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  box-shadow:
+    0 6px 0 var(--primary-deep),
+    0 14px 30px var(--glow);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 8px 0 var(--primary-deep),
+      0 18px 36px var(--glow);
+  }
+  &:active {
+    transform: translateY(5px);
+    box-shadow:
+      0 1px 0 var(--primary-deep),
+      0 6px 14px var(--glow);
+  }
+}
+
+/* Quieter companion to btn-candy. */
+@utility btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 800;
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ink), transparent 80%);
+  transition: box-shadow 0.15s ease, transform 0.12s ease;
+
+  &:hover {
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+  &:active {
+    transform: translateY(2px);
+  }
+}
+
+/* Disabled state for both button styles. */
+.btn-candy:disabled,
+.btn-soft:disabled,
+.btn-candy[aria-disabled="true"],
+.btn-soft[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ------------------------------------------------------------------
+   Ornament theme switcher
+------------------------------------------------------------------- */
+.ornament {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-top: 6px;
+  cursor: pointer;
+}
+
+.ornament-ball {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.85) 0 14%, transparent 15%),
+    var(--swatch);
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.18);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* the little metal cap */
+.ornament-ball::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 9px;
+  height: 6px;
+  translate: -50% 0;
+  border-radius: 2px 2px 1px 1px;
+  background: color-mix(in oklab, var(--ink), transparent 40%);
+}
+
+.ornament:hover .ornament-ball {
+  transform: rotate(-12deg);
+}
+
+.ornament input:checked + .ornament-ball {
+  transform: scale(1.18);
+  outline: 2.5px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.ornament input:focus-visible + .ornament-ball {
+  outline: 3px dashed var(--ink);
+  outline-offset: 5px;
+}
+
+/* ------------------------------------------------------------------
+   Hero: the parol and the headline
+------------------------------------------------------------------- */
+.parol {
+  overflow: visible;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 0 28px var(--glow)) drop-shadow(0 0 70px var(--glow));
+  animation:
+    parol-drop 1.1s cubic-bezier(0.34, 1.4, 0.5, 1) both,
+    parol-swing 6s ease-in-out 1.1s infinite;
+}
+
+.parol-tails {
+  transform-origin: 120px 170px;
+  animation: tails-sway 3s ease-in-out infinite alternate;
+}
+
+.bulb {
+  filter: drop-shadow(0 0 6px currentColor);
+}
+
+/* Letters look like stickers pressed onto the page. */
+.sticker-title {
+  font-family: var(--font-display);
+  color: var(--ink);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+}
+
+.sticker-title .word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.sticker-title .letter {
+  display: inline-block;
+  text-shadow:
+    0.05em 0.06em 0 var(--primary),
+    0.1em 0.12em 0 color-mix(in oklab, var(--primary), transparent 65%);
+  animation: letter-pop 0.55s cubic-bezier(0.34, 1.7, 0.5, 1) both;
+  animation-delay: calc(0.75s + var(--i) * 45ms);
+}
+
+.sticker-title .letter:nth-child(odd) {
+  rotate: -4deg;
+}
+.sticker-title .letter:nth-child(3n) {
+  rotate: 3deg;
+  translate: 0 -0.03em;
+}
+
+.hero-glow {
+  background: radial-gradient(
+    closest-side,
+    var(--glow),
+    color-mix(in oklab, var(--glow), transparent 70%) 55%,
+    transparent
+  );
+}
+
+@keyframes parol-drop {
+  from {
+    transform: translateY(-55%) rotate(-10deg);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(0) rotate(0);
+  }
+}
+
+@keyframes parol-swing {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(2.5deg);
+  }
+  75% {
+    transform: rotate(-2.5deg);
+  }
+}
+
+@keyframes tails-sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes letter-pop {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Characters: each has its own move (data-anim).
+   still = moves while hovered/pressed, idle = gentle loop, sing = livelier loop
+------------------------------------------------------------------- */
+.character-body {
+  transform-origin: 50% 90%;
+  animation-name: var(--char-anim);
+  animation-duration: var(--char-speed, 1.6s);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  animation-delay: var(--delay, 0ms);
+  animation-play-state: paused;
+}
+
+.character[data-state="still"] .character-body {
+  animation-delay: 0ms;
+  --char-speed: 0.45s;
+}
+.character[data-state="still"]:hover .character-body,
+.character[data-state="still"]:active .character-body,
+.character[data-state="idle"] .character-body,
+.character[data-state="sing"] .character-body {
+  animation-play-state: running;
+}
+.character[data-state="idle"] {
+  --char-speed: 1.8s;
+}
+/* One swing per beat; the Choir sets --beat from the carol's tempo. */
+.character[data-state="sing"] {
+  --char-speed: var(--beat, 0.5s);
+}
+
+/* Notes floating up from a singing character. */
+.sing-note {
+  position: absolute;
+  top: 2%;
+  right: 4%;
+  font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+  font-weight: 900;
+  color: var(--note-color, var(--primary));
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.15);
+  pointer-events: none;
+  opacity: 0;
+  animation: note-float 2.2s ease-out infinite;
+}
+.sing-note-2 {
+  right: auto;
+  left: 2%;
+  animation-delay: 1.1s;
+}
+
+@keyframes note-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-10deg) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0.6em, -2.6em) rotate(12deg) scale(1.1);
+  }
+}
+
+.character[data-anim="sway"] { --char-anim: char-sway; }
+.character[data-anim="bob"] { --char-anim: char-bob; }
+.character[data-anim="wobble"] { --char-anim: char-wobble; }
+.character[data-anim="hop"] { --char-anim: char-hop; }
+.character[data-anim="waddle"] { --char-anim: char-waddle; }
+.character[data-anim="squish"] { --char-anim: char-squish; }
+.character[data-anim="bounce"] { --char-anim: char-bounce; }
+.character[data-anim="float"] { --char-anim: char-float; }
+.character[data-anim="tilt"] { --char-anim: char-tilt; }
+.character[data-anim="twinkle"] { --char-anim: char-twinkle; }
+
+@keyframes char-sway {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
+@keyframes char-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-7%); }
+}
+@keyframes char-wobble {
+  from { transform: rotate(-4deg) skewX(3deg); }
+  to { transform: rotate(4deg) skewX(-3deg); }
+}
+@keyframes char-hop {
+  0% { transform: translateY(0) scale(1.06, 0.94); }
+  40% { transform: translateY(-14%) scale(0.97, 1.04); }
+  100% { transform: translateY(-16%) scale(1); }
+}
+@keyframes char-waddle {
+  from { transform: translateX(-3%) rotate(-9deg); }
+  to { transform: translateX(3%) rotate(9deg); }
+}
+@keyframes char-squish {
+  from { transform: scale(1.07, 0.9); }
+  to { transform: scale(0.97, 1.05); }
+}
+@keyframes char-bounce {
+  from { transform: translateY(0) scale(1.04, 0.96); }
+  to { transform: translateY(-12%) scale(0.98, 1.03); }
+}
+@keyframes char-float {
+  from { transform: translateY(-2%) rotate(-3deg); }
+  to { transform: translateY(-11%) rotate(3deg); }
+}
+@keyframes char-tilt {
+  from { transform: rotate(-11deg); }
+  to { transform: rotate(8deg); }
+}
+@keyframes char-twinkle {
+  from { transform: rotate(-10deg) scale(0.95); filter: brightness(1); }
+  to { transform: rotate(10deg) scale(1.08); filter: brightness(1.15); }
+}
+
+/* ------------------------------------------------------------------
+   The front door (recipient page)
+------------------------------------------------------------------- */
+.doorway {
+  --frame: color-mix(in oklab, var(--primary-deep), black 30%);
+  position: relative;
+  width: min(360px, 84vw);
+  aspect-ratio: 5 / 6;
+  border-radius: 50% 50% 18px 18px / 32% 32% 18px 18px;
+  box-shadow:
+    0 0 0 12px var(--frame),
+    0 0 0 16px color-mix(in oklab, var(--frame), white 22%),
+    0 40px 80px -24px var(--glow);
+  perspective: 1400px;
+}
+
+/* What you see when the door opens: carolers on a porch at night. */
+.doorway-scene {
+  --note-color: #ffe39a;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 50% 14%, rgb(255 232 160 / 0.55), transparent 42%),
+    radial-gradient(1.6px 1.6px at 18% 22%, #fff 60%, transparent 70%),
+    radial-gradient(1.4px 1.4px at 78% 16%, #fff 60%, transparent 70%),
+    radial-gradient(1.2px 1.2px at 64% 36%, #fff 60%, transparent 70%),
+    radial-gradient(1.4px 1.4px at 30% 44%, #fff 60%, transparent 70%),
+    radial-gradient(1.2px 1.2px at 86% 48%, #fff 60%, transparent 70%),
+    linear-gradient(#1b2150, #2b2360 62%, #4a3358 62%, #3b2a48);
+}
+
+.doormat {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  translate: -50% 0;
+  width: 62%;
+  padding: 0.35em 0;
+  border-radius: 10px;
+  background: repeating-linear-gradient(90deg, #8c5a33 0 6px, #7a4c2a 6px 12px);
+  box-shadow: inset 0 0 0 3px rgb(0 0 0 / 0.15);
+  color: #ffe9c4;
+  font-family: var(--font-display);
+  font-size: clamp(0.65rem, 2.4vw, 0.85rem);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.door {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  transform-origin: left center;
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--primary), white 14%),
+    var(--primary) 55%,
+    var(--primary-deep)
+  );
+  box-shadow: inset 0 -10px 30px rgb(0 0 0 / 0.18);
+  cursor: pointer;
+  transition: transform 1.15s cubic-bezier(0.55, 0.05, 0.25, 1);
+  animation: door-knock 3.2s ease-in-out 1.4s infinite;
+}
+.door:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 8px;
+}
+.doorway[data-open="true"] .door {
+  transform: rotateY(-106deg);
+  animation: none;
+  pointer-events: none;
+  cursor: default;
+}
+
+.door-wreath {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  width: 34%;
+  translate: -50% 0;
+  filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.2));
+}
+
+.door-panel {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 3px color-mix(in oklab, var(--primary-deep), transparent 30%),
+    inset 0 6px 14px rgb(0 0 0 / 0.12);
+}
+.door-panel-top {
+  top: 46%;
+  height: 20%;
+  display: grid;
+  place-items: center;
+}
+.door-panel-bottom {
+  top: 70%;
+  height: 22%;
+}
+
+.door-sign {
+  padding: 0.3em 0.9em;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--paper), transparent 8%);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(0.8rem, 3vw, 1rem);
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.15);
+}
+
+.doorway[data-open="true"] .door-sign {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.door-knob {
+  position: absolute;
+  top: 62%;
+  right: 7%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6c8, #e8b340 45%, #9c6b12);
+  box-shadow: 0 3px 4px rgb(0 0 0 / 0.3);
+}
+
+.knock-bubble {
+  position: absolute;
+  z-index: 30;
+  padding: 0.35em 0.85em;
+  border-radius: 999px;
+  background: #fff;
+  color: #3a1418;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  pointer-events: none;
+  animation: knock-pop 3.2s ease-out 1.4s infinite;
+}
+.knock-1 {
+  top: 34%;
+  right: -9%;
+  rotate: 8deg;
+}
+.knock-2 {
+  top: 47%;
+  right: -16%;
+  rotate: -6deg;
+  animation-delay: 1.62s;
+}
+
+.greet-bubble {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  z-index: 10;
+  translate: -50% 0;
+  padding: 0.45em 1em;
+  border-radius: 999px;
+  background: #fff;
+  color: #3a1418;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 4vw, 1.25rem);
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.25);
+  animation: knock-pop-in 0.5s cubic-bezier(0.34, 1.7, 0.5, 1) both;
+}
+
+@keyframes door-knock {
+  0%,
+  16%,
+  100% {
+    transform: none;
+  }
+  3% {
+    transform: translateX(-2px) rotate(-0.5deg);
+  }
+  6% {
+    transform: translateX(1px);
+  }
+  10% {
+    transform: translateX(-2px) rotate(-0.4deg);
+  }
+  13% {
+    transform: translateX(1px);
+  }
+}
+
+@keyframes knock-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  4%,
+  20% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  30%,
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes knock-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Sheet (pamasko): centred card on desktop, bottom sheet on phones
+------------------------------------------------------------------- */
+.sheet {
+  margin: auto;
+  width: min(420px, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem 1.75rem;
+  border-radius: 32px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.45);
+}
+.sheet::backdrop {
+  background: rgb(10 12 30 / 0.55);
+  backdrop-filter: blur(3px);
+}
+.sheet[open] {
+  animation: sheet-pop 0.35s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+@media (max-width: 640px) {
+  .sheet {
+    margin: auto auto 0;
+    width: 100%;
+    border-radius: 28px 28px 0 0;
+    padding-bottom: calc(1.75rem + env(safe-area-inset-bottom));
+  }
+  .sheet[open] {
+    animation: sheet-up 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+}
+
+@keyframes sheet-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Karaoke lyrics: the sung part of the line fills in as it plays
+------------------------------------------------------------------- */
+.lyric-sweep {
+  background: linear-gradient(
+    90deg,
+    var(--ink) var(--p, 0%),
+    color-mix(in oklab, var(--ink), transparent 62%) var(--p, 0%)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lyric-current {
+  animation: lyric-in 0.35s ease-out both;
+}
+
+@keyframes lyric-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knock-bubble {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

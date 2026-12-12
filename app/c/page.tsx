@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { CarolView } from "@/components/performance/CarolView";
+import { getCarol } from "@/lib/carols";
+import { decodeCarol, encodeCarol } from "@/lib/payload";
+import { SITE_NAME } from "@/lib/site";
+
+/**
+ * Link previews (Messenger, Viber, WhatsApp…) read these tags. They come from
+ * the carol in the link, so they are made per request. The message itself is
+ * left out of the preview to keep it a surprise.
+ */
+export async function generateMetadata({ searchParams }: PageProps<"/c">): Promise<Metadata> {
+  const { d } = await searchParams;
+  const carol = decodeCarol(typeof d === "string" ? d : null);
+  if (!carol) {
+    return { title: `A carol for you | ${SITE_NAME}`, robots: { index: false } };
+  }
+
+  const song = getCarol(carol.s);
+  const title = `${carol.f} is caroling you! 🎄`;
+  const description = `Open the door and hear them sing ${song?.title ?? "a Christmas carol"}. 🎶`;
+  const image = {
+    url: `/api/og?d=${encodeCarol(carol)}`,
+    width: 1200,
+    height: 630,
+    alt: `${carol.f}'s carolers at your door`,
+  };
+
+  return {
+    title,
+    description,
+    robots: { index: false },
+    openGraph: { type: "website", siteName: SITE_NAME, title, description, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
+  };
+}
+
+/** Renders nothing; tells Next.js this page is meant to be rendered per request (for its metadata). */
+async function RequestTime() {
+  await connection();
+  return null;
+}
+
+export default function CarolPage() {
+  return (
+    <main className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8">
+      <Suspense fallback={<p className="text-center text-lg text-ink-soft">Knock knock… 🚪</p>}>
+        <CarolView />
+      </Suspense>
+      <Suspense fallback={null}>
+        <RequestTime />
+      </Suspense>
+    </main>
+  );
+}
