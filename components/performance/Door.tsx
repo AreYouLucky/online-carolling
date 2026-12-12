@@ -31,6 +31,10 @@ type Props = {
   onOpen: () => void;
   /** Who is waiting outside, for the button's accessible name. */
   from: string;
+  /** The sign on the door. */
+  sign?: string;
+  /** The door button's accessible name, instead of the English default. */
+  label?: string;
   /** Where the carolers are standing. */
   scene?: SceneId;
   /** Goes up by one for each magic trick, to replay the flash. */
@@ -39,7 +43,16 @@ type Props = {
 };
 
 /** An arched front door. The carolers stand outside; tapping opens it. */
-export function Door({ open, onOpen, from, scene = "porch", magic = 0, children }: Props) {
+export function Door({
+  open,
+  onOpen,
+  from,
+  sign = "Tap to open",
+  label,
+  scene = "porch",
+  magic = 0,
+  children,
+}: Props) {
   return (
     <div className="relative">
       <div className="doorway" data-open={open}>
@@ -59,11 +72,11 @@ export function Door({ open, onOpen, from, scene = "porch", magic = 0, children 
           onClick={onOpen}
           disabled={open}
           tabIndex={open ? -1 : 0}
-          aria-label={`Tap to open the door for ${from} and the carolers`}
+          aria-label={label ?? `Tap to open the door for ${from} and the carolers`}
         >
           <Wreath />
           <span aria-hidden="true" className="door-panel door-panel-top">
-            <span className="door-sign">Tap to open</span>
+            <span className="door-sign">{sign}</span>
           </span>
           <span aria-hidden="true" className="door-panel door-panel-bottom" />
           <span aria-hidden="true" className="door-knob" />

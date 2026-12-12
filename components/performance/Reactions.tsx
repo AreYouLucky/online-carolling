@@ -1,5 +1,7 @@
 "use client";
 
+import type { StageCopy } from "@/lib/stage-copy";
+
 type Props = {
   onCandy: (button: HTMLElement) => void;
   onThanks: () => void;
@@ -7,6 +9,7 @@ type Props = {
   onMagic: () => void;
   onDance: () => void;
   candies: number;
+  copy: StageCopy;
 };
 
 /** A little bounce on the tapped icon. Skipped when the device asks for less motion. */
@@ -26,52 +29,24 @@ function bounce(button: HTMLElement) {
 }
 
 /** The cheer bar: little ways to cheer the carolers on. Purely for fun: nothing is sent anywhere. */
-export function Reactions({ onCandy, onThanks, onConfetti, onMagic, onDance, candies }: Props) {
+export function Reactions({ onCandy, onThanks, onConfetti, onMagic, onDance, candies, copy }: Props) {
   const actions = [
-    {
-      key: "candy",
-      emoji: "🍬",
-      label: "Candy",
-      title: "Give the carolers candy",
-      colour: "#ff7aa8",
-      run: onCandy,
-    },
-    { key: "thanks", emoji: "🙏", label: "Salamat", title: "Say salamat", colour: "#7cc8ff", run: onThanks },
-    {
-      key: "confetti",
-      emoji: "🎉",
-      label: "Confetti",
-      title: "Throw confetti",
-      colour: "#ffd36b",
-      run: onConfetti,
-    },
-    {
-      key: "dance",
-      emoji: "💃",
-      label: "Dance",
-      title: "Ask them to dance",
-      colour: "#b48bff",
-      run: onDance,
-    },
-    {
-      key: "magic",
-      emoji: "✨",
-      label: "Magic",
-      title: "Magic trick: a new scene",
-      colour: "#5fe0c8",
-      run: onMagic,
-    },
+    { key: "candy", emoji: "🍬", colour: "#ff7aa8", run: onCandy },
+    { key: "thanks", emoji: "🙏", colour: "#7cc8ff", run: onThanks },
+    { key: "confetti", emoji: "🎉", colour: "#ffd36b", run: onConfetti },
+    { key: "dance", emoji: "💃", colour: "#b48bff", run: onDance },
+    { key: "magic", emoji: "✨", colour: "#5fe0c8", run: onMagic },
   ] as const;
 
   return (
     <div className="flex flex-col items-center">
-      <p className="cheer-heading">Cheer them on</p>
-      <div role="group" aria-label="Cheer the carolers on" className="cheer-bar">
+      <p className="cheer-heading">{copy.cheerHeading}</p>
+      <div role="group" aria-label={copy.cheerGroup} className="cheer-bar">
         {actions.map((a) => (
           <button
             key={a.key}
             type="button"
-            title={a.title}
+            title={copy.cheers[a.key].title}
             onClick={(e) => {
               const button = e.currentTarget;
               bounce(button);
@@ -88,13 +63,13 @@ export function Reactions({ onCandy, onThanks, onConfetti, onMagic, onDance, can
                 </span>
               ) : null}
             </span>
-            <span className="cheer-label">{a.label}</span>
-            <span className="sr-only">: {a.title}</span>
+            <span className="cheer-label">{copy.cheers[a.key].label}</span>
+            <span className="sr-only">: {copy.cheers[a.key].title}</span>
           </button>
         ))}
       </div>
       <p aria-live="polite" className="mt-2 min-h-5 text-sm text-ink-soft">
-        {candies > 0 ? `The carolers got ${candies} ${candies === 1 ? "candy" : "candies"}! 🍬` : ""}
+        {candies > 0 ? copy.candiesGiven(candies) : ""}
       </p>
     </div>
   );

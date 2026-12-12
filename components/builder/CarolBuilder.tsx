@@ -10,6 +10,8 @@ import { SceneBackdrop } from "@/components/performance/Scene";
 import { Flourish } from "@/components/realm/Scenery";
 import { LetterCard } from "@/components/LetterCard";
 import { CAROLS, DEFAULT_CAROL, getCarol } from "@/lib/carols";
+import { namesFromLink } from "@/lib/links";
+import { formatOpenDate, isOpenDate } from "@/lib/lock";
 import { DEFAULT_SCENE, SCENE_TITLES, isSceneId, type SceneId } from "@/lib/scenes";
 import { getTheme } from "@/lib/themes";
 import {
@@ -34,6 +36,7 @@ import { useTheme } from "@/lib/use-theme";
 import { CarolPicker } from "./CarolPicker";
 import { CharacterPicker } from "./CharacterPicker";
 import { MessageForm, type MessageFields } from "./MessageForm";
+import { OpenDateField } from "./OpenDateField";
 import { PamaskoFields, isPamaskoMode, type PamaskoValue } from "./PamaskoFields";
 import { PreviewDialog } from "./PreviewDialog";
 import { ShareActions, type Missing } from "./ShareActions";
@@ -43,12 +46,14 @@ import { ThemePicker } from "./ThemePicker";
 const DRAFT_KEY = "carol-draft";
 
 /** What the person is typing. Kept raw (not trimmed) so typing feels normal. */
-type Draft = MessageFields & PamaskoValue & { ch: CharacterId[]; s: string; sc: SceneId };
+/** What the person is typing. `od` is the optional "open on" date (YYYY-MM-DD, or "" for any time). */
+type Draft = MessageFields & PamaskoValue & { ch: CharacterId[]; s: string; sc: SceneId; od: string };
 
 const EMPTY_DRAFT: Draft = {
   ch: [...DEFAULT_CHOIR],
   s: DEFAULT_CAROL,
   sc: DEFAULT_SCENE,
+  od: "",
   f: "",
   to: "",
   m: "",
@@ -70,6 +75,7 @@ function loadDraft(): Draft {
       ch,
       s: typeof saved.s === "string" && CAROLS.some((c) => c.id === saved.s) ? saved.s : DEFAULT_CAROL,
       sc: isSceneId(saved.sc) ? saved.sc : DEFAULT_SCENE,
+      od: isOpenDate(saved.od) ? saved.od : "",
       f: text(saved.f).slice(0, LIMITS.name),
       to: text(saved.to).slice(0, LIMITS.name),
       m: text(saved.m).slice(0, LIMITS.message * 2),
@@ -89,14 +95,7 @@ function loadDraft(): Draft {
  * they came from. Read once when the builder opens; the rest of the draft is kept.
  */
 function withLinkNames(draft: Draft, params: URLSearchParams): Draft {
-  const to = params.get("to");
-  const from = params.get("from");
-  if (to === null && from === null) return draft;
-  return {
-    ...draft,
-    to: to !== null ? to.slice(0, LIMITS.name) : draft.to,
-    f: from !== null ? from.slice(0, LIMITS.name) : draft.f,
-  };
+  return { ...draft, ...namesFromLink(params, LIMITS.name) };
 }
 
 const STEPS = [
@@ -365,6 +364,9 @@ export function CarolBuilder() {
                     linkError={linkError}
                   />
                 </div>
+                <div className="mt-8">
+                  <OpenDateField value={draft.od} onChange={(od) => update({ od })} />
+                </div>
               </>
             ) : (
               <div className="grid gap-8">
@@ -473,6 +475,12 @@ export function CarolBuilder() {
                   message={cleanMessage(draft.m)}
                   className="px-6 pt-3 pb-5"
                 />
+                {draft.od ? (
+                  <p className="-mt-2 px-6 pb-4 text-sm text-ink-soft">
+                    <span aria-hidden="true">🔒 </span>
+                    Opens on {formatOpenDate(draft.od, "en-PH")}
+                  </p>
+                ) : null}
 
                 <div className="px-5 pb-6">
                   <button

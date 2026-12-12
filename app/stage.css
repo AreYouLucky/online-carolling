@@ -371,32 +371,39 @@ body:has(.stage-page) > header {
 
 /* ---------- Buttons: gilded, and bouncy ---------- */
 
-.stage .btn-soft {
+/* The site's candy and soft buttons, gilded for the night (the builder and the stage). */
+:is(.builder, .stage) .btn-soft {
   background: rgb(15 20 51 / 0.6);
   backdrop-filter: blur(4px);
   box-shadow: inset 0 0 0 1.5px rgb(233 201 131 / 0.45);
 }
-.stage .btn-soft:hover {
+:is(.builder, .stage) .btn-soft:hover {
   box-shadow:
     inset 0 0 0 1.5px var(--gold),
     0 0 18px rgb(233 201 131 / 0.3);
 }
 
-.stage .btn-candy {
+:is(.builder, .stage) .btn-candy {
   background: linear-gradient(180deg, #fff3d2 0%, #f1d593 48%, #d6a956 100%);
   color: #221a45;
   font-family: var(--font-realm), Georgia, serif;
+  font-size: 1.15rem;
   letter-spacing: 0.04em;
+  padding-block: 0.85rem 0.8rem;
   box-shadow:
     inset 0 0 0 1.5px rgb(255 255 255 / 0.55),
     0 0 0 1.5px var(--gold-deep),
     0 8px 24px rgb(233 201 131 / 0.22);
 }
-.stage .btn-candy:hover {
+:is(.builder, .stage) .btn-candy:hover {
+  transform: translateY(-2px);
   box-shadow:
     inset 0 0 0 1.5px rgb(255 255 255 / 0.7),
     0 0 0 1.5px var(--gold),
     0 12px 32px rgb(233 201 131 / 0.4);
+}
+:is(.builder, .stage) .btn-candy:active {
+  transform: translateY(1px);
 }
 
 .stage .reaction {
@@ -678,4 +685,117 @@ body:has(.stage-page) > header {
 .encore-chip:focus-visible {
   outline: 2px solid var(--gold-light);
   outline-offset: 2px;
+}
+
+
+/* ---------- Language switch ---------- */
+
+.lang-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(15 20 51 / 0.6);
+  box-shadow: inset 0 0 0 1px rgb(233 201 131 / 0.4);
+}
+.lang-option {
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.lang-option:hover {
+  color: var(--ink);
+}
+.lang-option[aria-pressed="true"] {
+  background: linear-gradient(180deg, #fff3d2, #e9c983);
+  color: #221a45;
+}
+.lang-option:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+/* ---------- "Open on" lock: a ribbon on the door and a countdown ---------- */
+
+.stage-door[data-locked] .door::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 44%, #c9a24f 44%, #f1d593 50%, #c9a24f 56%, transparent 56%),
+    linear-gradient(180deg, transparent 72%, #c9a24f 72%, #f1d593 77%, #c9a24f 82%, transparent 82%);
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
+}
+.stage-door[data-locked] .stage-rays {
+  opacity: 0.4;
+}
+/* Locked: nobody knocks, and the carolers' reply shows over the closed door. */
+.stage-door[data-locked] .knock-bubble {
+  display: none;
+}
+.locked-bubble {
+  z-index: 30;
+}
+/* The date sign hangs over the ribbon. */
+.stage-door[data-locked] .door-sign {
+  position: relative;
+  z-index: 6;
+  box-shadow:
+    0 0 0 2px #c9a24f,
+    0 3px 0 rgb(0 0 0 / 0.15);
+}
+
+.countdown {
+  padding: 1.25rem 1rem 1.1rem;
+  border-radius: 1.4rem;
+  background:
+    radial-gradient(90% 80% at 50% 0%, rgb(233 201 131 / 0.12), transparent 70%),
+    rgb(15 20 51 / 0.7);
+  box-shadow:
+    0 0 0 1.5px rgb(233 201 131 / 0.5),
+    0 14px 30px rgb(0 0 0 / 0.3);
+}
+.countdown-title {
+  font-family: var(--font-realm), Georgia, serif;
+  font-size: 1.2rem;
+  color: var(--gold-light);
+}
+.countdown-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+.countdown-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.55rem 0.2rem 0.45rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, #2a2f6b, #181c48);
+  box-shadow: inset 0 0 0 1px rgb(233 201 131 / 0.45);
+}
+.countdown-number {
+  font-family: var(--font-realm), Georgia, serif;
+  font-size: clamp(1.6rem, 7vw, 2.1rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fff3d2;
+  text-shadow: 0 0 12px rgb(233 201 131 / 0.5);
+}
+.countdown-unit {
+  margin-top: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
 }

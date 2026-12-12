@@ -150,6 +150,26 @@ describe("decode cleans what it accepts", () => {
   });
 });
 
+describe("open on a date", () => {
+  it("round-trips an open date", () => {
+    const carol: CarolPayload = { ...sample, od: "2026-12-24" };
+    assert.deepEqual(decodeCarol(encodeCarol(carol)), carol);
+  });
+
+  it("drops a date that isn't real, and opens any time", () => {
+    for (const od of ["2026-02-30", "soon", 20261224]) {
+      const carol = decodeCarol(rawLink({ ...sample, od }));
+      assert.ok(carol);
+      assert.equal(carol.od, undefined);
+    }
+  });
+
+  it("leaves it out of links that don't have one", () => {
+    const json = JSON.parse(Buffer.from(encodeCarol(sample), "base64url").toString());
+    assert.equal(json.od, undefined);
+  });
+});
+
 describe("starting scene", () => {
   it("round-trips a chosen scene", () => {
     const carol: CarolPayload = { ...sample, sc: "disco" };

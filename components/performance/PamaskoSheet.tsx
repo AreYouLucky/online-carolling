@@ -109,10 +109,16 @@ function WalletDetails({
         <>
           <div className="mx-auto mt-5 rounded-3xl bg-surface px-5 py-5 ring-1 ring-[color-mix(in_oklab,var(--ink),transparent_85%)]">
             <p className="flex items-center justify-center gap-2 font-extrabold">
-              <span aria-hidden="true" className="size-3 rounded-full" style={{ background: WALLET_DOT[wallet] }} />
+              <span
+                aria-hidden="true"
+                className="size-3 rounded-full"
+                style={{ background: WALLET_DOT[wallet] }}
+              />
               {name} number
             </p>
-            <p className="mt-2 font-display text-3xl tracking-wide tabular-nums sm:text-4xl">{formatMobile(number)}</p>
+            <p className="mt-2 font-display text-3xl tracking-wide tabular-nums sm:text-4xl">
+              {formatMobile(number)}
+            </p>
           </div>
           <div className="mt-5 grid gap-2">
             <button type="button" onClick={() => copy(number)} className={hasQr ? "btn-soft" : "btn-candy"}>
@@ -137,7 +143,9 @@ function WalletDetails({
             <li>Choose to send money, then paste the number.</li>
           </>
         )}
-        <li>Before you send, check that the name {name} shows is {from}&rsquo;s.</li>
+        <li>
+          Before you send, check that the name {name} shows is {from}&rsquo;s.
+        </li>
       </ol>
     </>
   );

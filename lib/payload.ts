@@ -10,6 +10,7 @@
  */
 import { CAROLS, DEFAULT_CAROL } from "./carols.ts";
 import { DEFAULT_CHOIR, MAX_CHOIR, isCharacterId, type CharacterId } from "./characters.ts";
+import { isOpenDate } from "./lock.ts";
 import { DEFAULT_SCENE, isSceneId, type SceneId } from "./scenes.ts";
 import { DEFAULT_THEME, isThemeId, type ThemeId } from "./themes.ts";
 
@@ -41,6 +42,8 @@ export type CarolPayload = {
   m: string;
   /** optional starting scene behind the door; left out for the front porch */
   sc?: SceneId;
+  /** optional "open on" date, YYYY-MM-DD: the door stays locked until the visitor's local midnight (lib/lock.ts) */
+  od?: string;
   /** optional pamasko link (https only). Not used when a wallet number is set. */
   p?: string;
   /** optional pamasko wallet: which app… */
@@ -221,6 +224,7 @@ export function normalizeCarol(input: unknown): CarolPayload {
   };
   // Links made before scenes existed (or with an unknown one) start on the porch.
   if (isSceneId(raw.sc) && raw.sc !== DEFAULT_SCENE) payload.sc = raw.sc;
+  if (isOpenDate(raw.od)) payload.od = raw.od;
   // One pamasko method per carol: a wallet (number and/or QR) wins over a link.
   const number = cleanMobile(raw.n);
   const qr = cleanQrPh(raw.q);
@@ -261,6 +265,7 @@ export function encodeCarol(payload: CarolPayload): string {
   if (clean.to) compact.to = clean.to;
   if (clean.m) compact.m = clean.m;
   if (clean.sc) compact.sc = clean.sc;
+  if (clean.od) compact.od = clean.od;
   if (clean.p) compact.p = clean.p;
   if (clean.w) {
     compact.w = clean.w;
