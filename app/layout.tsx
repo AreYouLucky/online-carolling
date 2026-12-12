@@ -28,7 +28,6 @@ const nunito = Nunito({
   variable: '--font-nunito',
 })
 
-/** The logo's wordmark and the landing page's headings. */
 const marcellus = Marcellus({
   weight: '400',
   subsets: ['latin'],

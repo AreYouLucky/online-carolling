@@ -230,6 +230,14 @@ body:has(.stage-page) > header {
   display: none;
 }
 
+/* The rays behind the door and the knock bubbles reach past the sides on phones. Clip them here:
+   body's overflow-x: hidden doesn't stop a phone from widening the page to fit them, and a wider
+   page pushes the fixed entrance (curtain and title) off centre. `clip`, not `hidden`, so this
+   isn't a scroll container; fixed children (the entrance, the effects) are not clipped. */
+.stage-page {
+  overflow-x: clip;
+}
+
 /* Without the header the moon sits higher, and smaller on phones, clear of the title. */
 .stage-page .stage-sky .moon {
   top: 28px;
