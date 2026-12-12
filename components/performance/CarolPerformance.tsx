@@ -14,7 +14,7 @@ import { buildTimeline, lineAt } from "@/lib/timeline";
 import { Door } from "./Door";
 import { FxLayer, type FxHandle } from "./FxLayer";
 import { Lyrics } from "./Lyrics";
-import { PamaskoSheet } from "./PamaskoSheet";
+import { PamaskoSheet, type Pamasko } from "./PamaskoSheet";
 import { Reactions } from "./Reactions";
 
 type Stage = "door" | "greeting" | "singing" | "done";
@@ -146,6 +146,12 @@ export function CarolPerformance({ carol }: { carol: CarolPayload }) {
   }
 
   const performing = stage === "greeting" || stage === "singing";
+  const pamasko: Pamasko | null =
+    carol.w && (carol.n || carol.q)
+      ? { kind: "wallet", wallet: carol.w, number: carol.n, qr: carol.q }
+      : carol.p
+        ? { kind: "link", link: carol.p }
+        : null;
 
   return (
     <div className="flex flex-col items-center text-center">
@@ -218,9 +224,9 @@ export function CarolPerformance({ carol }: { carol: CarolPayload }) {
             className="lyric-current rounded-[28px] bg-surface p-6"
           />
 
-          {carol.p ? (
+          {pamasko ? (
             <div className="mt-8">
-              <PamaskoSheet link={carol.p} from={carol.f} />
+              <PamaskoSheet pamasko={pamasko} from={carol.f} />
             </div>
           ) : null}
 

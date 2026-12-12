@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: `Privacy | ${SITE_NAME}`,
-  description: "What Online Carolling stores (almost nothing), how carol links work, and how ads and cookies are used.",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Privacy",
+  description:
+    "What E-Caroling stores (almost nothing), how carol links work, and how ads and cookies are used.",
+  path: "/privacy",
+});
 
 const UPDATED = "December 12, 2026";
 
@@ -20,7 +22,8 @@ export default function PrivacyPage() {
         <h2>Your carols live in the link</h2>
         <p>
           When you make a carol, everything in it (your name, the recipient&rsquo;s name, your note,
-          the singers, the song, the theme and any pamasko link) is packed into the link you share.
+          the singers, the song, the theme and any pamasko GCash or Maya number, QR or payment link) is
+          packed into the link you share.
           We don&rsquo;t have a database and don&rsquo;t save carols.
         </p>
         <ul>
@@ -36,7 +39,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             Chat apps that show link previews read the carol&rsquo;s title (&ldquo;Jan is caroling
-            you!&rdquo;) and preview picture. Your note is left out of the preview.
+            you!&rdquo;) and preview picture. Your note and any pamasko number or QR are left out of the
+            preview.
           </li>
         </ul>
 
@@ -50,11 +54,20 @@ export default function PrivacyPage() {
           browser data removes them.
         </p>
 
-        <h2>Pamasko and tip links</h2>
+        <h2>Pamasko numbers, QR codes and links</h2>
         <p>
-          A pamasko link is the sender&rsquo;s own payment link (for example GCash, Maya or PayPal).
-          Tapping it takes you to that service, whose privacy policy applies. Online Carolling never
-          sees, processes or stores payments. Only send money to people you know.
+          A sender can add their own GCash or Maya mobile number and QR code, or a payment link (for
+          example PayPal), so friends can send pamasko. Anyone who has the carol link can see that
+          number, QR or link, so senders should share the carol only with people they know.
+        </p>
+        <p>
+          When you upload a QR picture, it is read in your browser and never sent to us. Only the
+          code&rsquo;s text goes into the carol link, and the picture itself isn&rsquo;t kept.
+        </p>
+        <p>
+          Sending money happens entirely in the GCash, Maya or payment app, whose privacy policy
+          applies. E-Caroling never sees, processes or stores payments. Only send money to people
+          you know, and check the name your app shows before you send.
         </p>
 
         <h2>Ads and cookies</h2>
@@ -97,7 +110,7 @@ export default function PrivacyPage() {
 
         <h2>Children</h2>
         <p>
-          Online Carolling is family-friendly, but it isn&rsquo;t directed at children under 13, and
+          E-Caroling is family-friendly, but it isn&rsquo;t directed at children under 13, and
           we don&rsquo;t knowingly collect personal information from them.
         </p>
 

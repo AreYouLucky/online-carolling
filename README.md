@@ -1,6 +1,6 @@
-# 🎄 Online Carolling
+# 🎄 E-Caroling
 
-Send a singing Christmas carol through a link. Pick up to four cute carolers, a colour theme and a public-domain carol, write a note, and share the link. Your friend taps the door, and the choir sings with karaoke lyrics. Then they can toss candy, say salamat, and send you *pamasko* if you added a payment link.
+Send a singing Christmas carol through a link. Pick up to four cute carolers, a colour theme and a public-domain carol, write a note, and share the link. Your friend taps the door, and the choir sings with karaoke lyrics. Then they can toss candy, say salamat, and send you *pamasko* if you added your GCash or Maya number or QR (or a payment link).
 
 No accounts and no database: the whole carol lives inside the link. Built with Next.js 16 for Vercel.
 
@@ -23,12 +23,14 @@ npm run dev        # http://localhost:3000
 
 ## Environment variables
 
-**All optional.** The site works with none of them, and each feature appears only once its variable is set. Set them in Vercel → Project → Settings → Environment Variables, then redeploy (they're read at build time).
+**All optional.** The site works with none of them, and each feature appears only once its variable is set. Locally, put them in `.env.local` (copy `.env.example`; it lists them all). Set them in Vercel → Project → Settings → Environment Variables, then redeploy (they're read at build time).
 
 | Variable | Example | What it turns on |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | `https://carolling.ph` | Absolute URLs in link previews. Set it once you have a custom domain. Without it, Vercel's production URL is used. |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | `hello@carolling.ph` | The email shown on `/contact` (AdSense reviewers check for one). |
+| `NEXT_PUBLIC_CONTACT_NAME` | `Juan dela Cruz` | Your name in the footer ("Made by …") and on `/contact`. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | `hello@carolling.ph` | Your email in the footer and on `/contact` (AdSense reviewers check for one). |
+| `NEXT_PUBLIC_CONTACT_PHONE` | `+63 917 123 4567` | A tap-to-call number in the footer and on `/contact`. Digits, spaces, `+`, `-` and brackets only. |
 | `NEXT_PUBLIC_TIP_URL` | `https://ko-fi.com/yourname` | "☕ Support this site" button in the footer and on the carol's end screen. https only. |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` | `ca-pub-1234567890123456` | Loads AdSense, adds the site-verification tag and serves `/ads.txt`. |
 | `NEXT_PUBLIC_ADSENSE_SLOT` | `1234567890` | Your responsive display ad unit. Ad frames appear only when this **and** the client id are set. |

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { CarolBuilder } from "@/components/builder/CarolBuilder";
 
-export const metadata: Metadata = {
-  title: "Make a carol | Online Carolling",
-  description: "Pick your carolers, a colour and a Christmas song, then send the link.",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Make a carol",
+  description:
+    "Pick your carolers, a colour and a Christmas song, then send the link. Free, no app and no sign-up.",
+  path: "/create",
+});
 
 export default function CreatePage() {
   return (

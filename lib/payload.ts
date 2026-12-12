@@ -3,7 +3,8 @@
  *
  * Everything decoded from a URL is untrusted. `normalizeCarol` is the single
  * gate: unknown ids fall back to defaults, text is trimmed and capped, and the
- * pamasko link must be a plain https URL.
+ * pamasko link must be a plain https URL, and a pamasko QR must be a valid
+ * QR Ph code.
  *
  * Imports use .ts extensions so `node --test` can load this file directly.
  */
@@ -17,6 +18,8 @@ export const LIMITS = {
   name: 30,
   message: 200,
   link: 300,
+  /** Longest QR Ph text we keep (EMVCo caps a payment QR at 512 characters). */
+  qr: 512,
   /** Longest `d` param we will try to decode. */
   encoded: 4000,
 } as const;
@@ -35,9 +38,110 @@ export type CarolPayload = {
   to: string;
   /** message */
   m: string;
-  /** optional pamasko link (https only) */
+  /** optional pamasko link (https only). Not used when a wallet number is set. */
   p?: string;
+  /** optional pamasko wallet: which app… */
+  w?: WalletKind;
+  /** …and the Philippine mobile number for it, normalised to 09XXXXXXXXX… */
+  n?: string;
+  /** …and/or the text of the sender's own QR Ph code (see cleanQrPh). A wallet needs n, q or both. */
+  q?: string;
 };
+
+/* ------------------------------------------------------------------ */
+/* Pamasko by GCash / Maya number                                      */
+/* ------------------------------------------------------------------ */
+
+export const WALLETS = { gcash: "GCash", maya: "Maya" } as const;
+export type WalletKind = keyof typeof WALLETS;
+
+export function isWalletKind(value: unknown): value is WalletKind {
+  return value === "gcash" || value === "maya";
+}
+
+/**
+ * Philippine mobile number → "09XXXXXXXXX", or undefined.
+ * Accepts 0917 123 4567, 0917-123-4567, +63 917 123 4567, 639171234567, 9171234567.
+ */
+export function cleanMobile(value: unknown): string | undefined {
+  if (typeof value !== "string" || value.length > 30) return undefined;
+  let digits = value.replace(/[\s\-().]/g, "");
+  if (/^\+639\d{9}$/.test(digits)) digits = "0" + digits.slice(3);
+  else if (/^639\d{9}$/.test(digits)) digits = "0" + digits.slice(2);
+  else if (/^9\d{9}$/.test(digits)) digits = "0" + digits;
+  return /^09\d{9}$/.test(digits) ? digits : undefined;
+}
+
+/** "09171234567" → "0917 123 4567" */
+export function formatMobile(number: string): string {
+  return `${number.slice(0, 4)} ${number.slice(4, 7)} ${number.slice(7)}`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Pamasko by QR Ph code                                               */
+/* ------------------------------------------------------------------ */
+/*
+ * GCash, Maya and Philippine banks share one QR standard, QR Ph (EMVCo
+ * merchant-presented format). Its text is a list of fields, each a 2-digit id,
+ * a 2-digit length and the value, ending in field 63: a CRC-16 checksum of
+ * everything before it. We can't make one of these from a mobile number (the
+ * account details inside come from the app), so the sender uploads their own and
+ * we keep its text exactly as it is.
+ */
+
+/** CRC-16/CCITT-FALSE as 4 uppercase hex digits, the checksum QR Ph uses. */
+export function crc16(text: string): string {
+  let crc = 0xffff;
+  for (const byte of new TextEncoder().encode(text)) {
+    crc ^= byte << 8;
+    for (let bit = 0; bit < 8; bit++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+
+/** Top-level fields in order, or undefined when the text isn't well-formed. */
+function readFields(text: string): [id: string, value: string][] | undefined {
+  const fields: [string, string][] = [];
+  let i = 0;
+  while (i < text.length) {
+    const head = text.slice(i, i + 4);
+    if (!/^\d{4}$/.test(head)) return undefined;
+    const length = Number(head.slice(2));
+    const value = text.slice(i + 4, i + 4 + length);
+    if (value.length !== length) return undefined;
+    fields.push([head.slice(0, 2), value]);
+    i += 4 + length;
+  }
+  return fields;
+}
+
+const CONTROL_CHARS = /[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/;
+
+/**
+ * Returns the text of a valid Philippine payment QR (QR Ph), or undefined.
+ * Checks the format, the PH country code and the checksum, so a mistyped or
+ * edited code is dropped instead of shown to someone who might pay it.
+ */
+export function cleanQrPh(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const text = value.trim();
+  if (!text || text.length > LIMITS.qr || CONTROL_CHARS.test(text)) return undefined;
+  const fields = readFields(text);
+  if (!fields || fields.length < 3) return undefined;
+  const [first] = fields;
+  const last = fields[fields.length - 1];
+  if (first[0] !== "00" || first[1] !== "01") return undefined; // payload format indicator
+  if (last[0] !== "63" || last[1].length !== 4) return undefined; // checksum comes last
+  if (crc16(text.slice(0, -4)) !== last[1].toUpperCase()) return undefined;
+  if (!fields.some(([id, v]) => id === "58" && v === "PH")) return undefined;
+  return text;
+}
+
+/** The account name a QR Ph code carries (field 59), cleaned for display. "" when absent. */
+export function qrPhName(text: string): string {
+  const name = readFields(text)?.find(([id]) => id === "59")?.[1];
+  return cleanName(name ?? "");
+}
 
 /* ------------------------------------------------------------------ */
 /* Text cleaning                                                       */
@@ -112,8 +216,17 @@ export function normalizeCarol(input: unknown): CarolPayload {
     to: cleanName(raw.to),
     m: cleanMessage(raw.m),
   };
-  const link = cleanPamaskoLink(raw.p);
-  if (link) payload.p = link;
+  // One pamasko method per carol: a wallet (number and/or QR) wins over a link.
+  const number = cleanMobile(raw.n);
+  const qr = cleanQrPh(raw.q);
+  if (isWalletKind(raw.w) && (number || qr)) {
+    payload.w = raw.w;
+    if (number) payload.n = number;
+    if (qr) payload.q = qr;
+  } else {
+    const link = cleanPamaskoLink(raw.p);
+    if (link) payload.p = link;
+  }
   return payload;
 }
 
@@ -143,6 +256,11 @@ export function encodeCarol(payload: CarolPayload): string {
   if (clean.to) compact.to = clean.to;
   if (clean.m) compact.m = clean.m;
   if (clean.p) compact.p = clean.p;
+  if (clean.w) {
+    compact.w = clean.w;
+    if (clean.n) compact.n = clean.n;
+    if (clean.q) compact.q = clean.q;
+  }
   return toBase64Url(JSON.stringify(compact));
 }
 

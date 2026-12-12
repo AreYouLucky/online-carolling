@@ -1,16 +1,26 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 type Flake = { x: number; y: number; r: number; vy: number; phase: number; sway: number };
 
+/** Read from <body>, so a page can retint the snow (the landing page makes it white). */
 function readSnowColor() {
-  return getComputedStyle(document.documentElement).getPropertyValue("--snow").trim() || "#fff";
+  return getComputedStyle(document.body).getPropertyValue("--snow").trim() || "#fff";
 }
 
 /** Soft snow behind the page. Tinted per theme so it shows on light backgrounds too. */
 export function Snowfall() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pathname = usePathname();
+  /** Re-reads the colour; set by the drawing effect below. */
+  const refreshRef = useRef<() => void>(() => {});
+
+  // A new page may tint the snow differently.
+  useEffect(() => {
+    refreshRef.current();
+  }, [pathname]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -73,10 +83,12 @@ export function Snowfall() {
     };
 
     // Re-read the snow colour whenever the theme changes.
-    const observer = new MutationObserver(() => {
+    const refresh = () => {
       color = readSnowColor();
       if (reduceMotion) draw();
-    });
+    };
+    refreshRef.current = refresh;
+    const observer = new MutationObserver(refresh);
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["data-theme"],
@@ -87,6 +99,7 @@ export function Snowfall() {
     if (!reduceMotion) frame = requestAnimationFrame(tick);
 
     return () => {
+      refreshRef.current = () => {};
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("resize", resize);

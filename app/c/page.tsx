@@ -15,7 +15,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/c">): Promi
   const { d } = await searchParams;
   const carol = decodeCarol(typeof d === "string" ? d : null);
   if (!carol) {
-    return { title: `A carol for you | ${SITE_NAME}`, robots: { index: false } };
+    return { title: "A carol for you", robots: { index: false, follow: false } };
   }
 
   const song = getCarol(carol.s);
@@ -29,9 +29,10 @@ export async function generateMetadata({ searchParams }: PageProps<"/c">): Promi
   };
 
   return {
-    title,
+    // The sender's name reads better on its own in the tab than with the site name after it.
+    title: { absolute: title },
     description,
-    robots: { index: false },
+    robots: { index: false, follow: false },
     openGraph: { type: "website", siteName: SITE_NAME, title, description, images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };

@@ -802,3 +802,87 @@ body {
     transition: none !important;
   }
 }
+
+/* ------------------------------------------------------------------
+   Logo: emblem + wordmark. Follows the theme; the landing page gilds it.
+------------------------------------------------------------------- */
+html {
+  --logo-ring: var(--accent);
+  --logo-bg: var(--paper);
+  --logo-word: var(--ink);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: 0.75rem;
+  line-height: 1;
+}
+
+.logo-mark {
+  overflow: visible;
+  transition: rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.logo:hover .logo-mark {
+  rotate: -14deg;
+}
+
+.logo-word {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-realm), Georgia, serif;
+  font-size: clamp(1.45rem, 4.2vw, 1.85rem);
+  letter-spacing: 0.035em;
+  color: var(--logo-word);
+}
+
+/* The hyphen is a small diamond. */
+.logo-dash {
+  display: inline-block;
+  width: 0.3em;
+  height: 0.3em;
+  margin: 0 0.08em 0 0.1em;
+  rotate: 45deg;
+  background: var(--primary);
+  box-shadow: 0 0 6px var(--glow);
+}
+
+/* ------------------------------------------------------------------
+   Footer
+------------------------------------------------------------------- */
+.site-footer {
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in oklab, var(--primary), transparent 93%) 40%,
+    color-mix(in oklab, var(--primary), transparent 88%)
+  );
+}
+
+.footer-heading {
+  font-family: var(--font-realm), Georgia, serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+}
+
+.footer-link {
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+.footer-link:hover {
+  color: var(--ink);
+  text-decoration-color: var(--primary);
+}
+
+.footer-base {
+  border-top: 1px solid color-mix(in oklab, var(--ink), transparent 86%);
+}

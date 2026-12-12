@@ -71,6 +71,46 @@ export const CHARACTERS = [
     hat: { x: 50, y: -10, width: 44, rotate: -8 },
   },
   { id: "star", name: "Parol Star", src: "/characters/star.png", part: "alto", anim: "twinkle" },
+  {
+    id: "teddybear",
+    name: "Teddy Bear",
+    src: "/characters/teddybear.png",
+    part: "alto",
+    anim: "bob",
+    hat: { x: 54, y: -8, width: 44, rotate: 12 },
+  },
+  {
+    id: "fox",
+    name: "Fox",
+    src: "/characters/fox.png",
+    part: "tenor",
+    anim: "tilt",
+    hat: { x: 52, y: -6, width: 44, rotate: 10 },
+  },
+  {
+    id: "bunny",
+    name: "Bunny",
+    src: "/characters/bunny.png",
+    part: "soprano",
+    anim: "hop",
+    hat: { x: 50, y: 4, width: 40, rotate: -6 },
+  },
+  {
+    id: "panda",
+    name: "Panda",
+    src: "/characters/panda.png",
+    part: "bass",
+    anim: "squish",
+    hat: { x: 54, y: -6, width: 46, rotate: 12 },
+  },
+  {
+    id: "owl",
+    name: "Owl",
+    src: "/characters/owl.png",
+    part: "tenor",
+    anim: "wobble",
+    hat: { x: 56, y: -17, width: 40, rotate: 14 },
+  },
 ] as const satisfies readonly Character[];
 
 export type CharacterId = (typeof CHARACTERS)[number]["id"];

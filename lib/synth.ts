@@ -62,6 +62,8 @@ export type PlayerOptions = {
   toBeat?: number;
   /** Seconds between start() and the first beat. */
   delay?: number;
+  /** Master volume, 0–1. Defaults to 1. */
+  volume?: number;
   onEnd?: () => void;
 };
 
@@ -95,6 +97,10 @@ export class CarolPlayer {
     this.spb = 60 / carol.bpm;
   }
 
+  private get volume() {
+    return Math.min(1, Math.max(0, this.options.volume ?? 1));
+  }
+
   /** Seconds per beat. */
   get beatSeconds() {
     return this.spb;
@@ -113,7 +119,7 @@ export class CarolPlayer {
 
     // out → compressor → speakers; bus → out (dry) + bus → echo → out (wet)
     const out = ctx.createGain();
-    out.gain.value = this.muted ? 0 : 1;
+    out.gain.value = this.muted ? 0 : this.volume;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14;
     comp.ratio.value = 4;
@@ -147,7 +153,7 @@ export class CarolPlayer {
 
   setMuted(muted: boolean) {
     this.muted = muted;
-    if (this.ctx && this.out) this.out.gain.setTargetAtTime(muted ? 0 : 1, this.ctx.currentTime, 0.03);
+    if (this.ctx && this.out) this.out.gain.setTargetAtTime(muted ? 0 : this.volume, this.ctx.currentTime, 0.03);
   }
 
   stop() {

@@ -65,7 +65,7 @@ export async function GET(request: Request) {
     .map(getCharacter)
     .filter((c): c is Character => c !== undefined);
 
-  const kicker = carol ? "Knock knock! 🚪" : "Online Carolling 🎄";
+  const kicker = carol ? "Knock knock! 🚪" : "E-Caroling 🎄";
   const title = carol ? `${carol.f} is caroling you!` : "Send a singing Christmas carol";
   const subtitle = carol
     ? `Open the door to hear ${song?.title ?? "a carol"} 🎶`

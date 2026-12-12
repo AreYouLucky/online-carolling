@@ -21,6 +21,11 @@ The PNGs are downloaded unchanged into this repo and served locally.
 | `public/characters/angel.png` | Baby angel (Default) |
 | `public/characters/cat.png` | Cat face |
 | `public/characters/star.png` | Glowing star |
+| `public/characters/teddybear.png` | Teddy bear |
+| `public/characters/fox.png` | Fox |
+| `public/characters/bunny.png` | Rabbit face |
+| `public/characters/panda.png` | Panda |
+| `public/characters/owl.png` | Owl |
 | `public/props/candy.png` | Candy |
 | `public/props/gift.png` | Wrapped gift |
 | `public/props/notes.png` | Musical notes |

@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Bagel_Fat_One, Nunito } from "next/font/google";
+import { Bagel_Fat_One, Marcellus, Nunito } from "next/font/google";
+import { Logo } from "@/components/Logo";
+import { SiteFooter } from "@/components/SiteFooter";
 import { Snowfall } from "@/components/Snowfall";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
-import { TipButton } from "@/components/TipButton";
 import { ADSENSE_CLIENT, SITE_NAME, siteUrl } from "@/lib/site";
-import { DEFAULT_THEME, THEME_INIT_SCRIPT } from "@/lib/themes";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_TITLE } from "@/lib/seo";
+import { DEFAULT_THEME, THEME_INIT_SCRIPT, getTheme } from "@/lib/themes";
 import "./globals.css";
 
 const bagel = Bagel_Fat_One({
@@ -20,30 +21,48 @@ const nunito = Nunito({
   variable: "--font-nunito",
 });
 
-const DESCRIPTION =
-  "Pick cute carolers and a Christmas song, then send the link. Your friend opens it and the choir sings at their door.";
+/** The logo's wordmark and the landing page's headings. */
+const marcellus = Marcellus({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-realm",
+});
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
-  title: "Online Carolling: send a singing Christmas carol",
-  description: DESCRIPTION,
+  title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: SITE_KEYWORDS,
+  category: "entertainment",
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  formatDetection: { telephone: false, address: false, email: false },
+  appleWebApp: { title: SITE_NAME, capable: true, statusBarStyle: "default" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+  // Pages set their own canonical URL; a canonical here would point every page at the home page.
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: "Send a singing Christmas carol 🎄",
-    description: DESCRIPTION,
-    images: [{ url: "/api/og", width: 1200, height: 630, alt: "Cute carolers singing at a door" }],
+    locale: "en_PH",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [OG_IMAGE],
   },
-  twitter: { card: "summary_large_image", images: ["/api/og"] },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION, images: [OG_IMAGE.url] },
   // Lets AdSense verify the site during review, before any ad slot exists.
   ...(ADSENSE_CLIENT ? { other: { "google-adsense-account": ADSENSE_CLIENT } } : {}),
 };
 
-const FOOTER_LINKS = [
-  { href: "/about", label: "About" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/contact", label: "Contact" },
-];
+export const viewport: Viewport = {
+  themeColor: getTheme(DEFAULT_THEME).swatch,
+  width: "device-width",
+  initialScale: 1,
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -51,7 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-theme={DEFAULT_THEME}
       suppressHydrationWarning
-      className={`${bagel.variable} ${nunito.variable} h-full antialiased`}
+      className={`${bagel.variable} ${nunito.variable} ${marcellus.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
@@ -59,28 +78,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col overflow-x-hidden">
         <Snowfall />
 
-        <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 pt-4 sm:px-8">
-          <Link href="/" className="font-display text-xl leading-none tracking-wide sm:text-2xl">
-            Online Carolling
-          </Link>
+        <header className="relative z-20 flex w-full items-center justify-between gap-4 px-5 pt-4 sm:px-8 lg:px-12">
+          <Logo />
           <ThemeSwitcher />
         </header>
 
         <div className="relative z-10 flex flex-1 flex-col">{children}</div>
 
-        <footer className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-ink-soft sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <div>
-            <nav aria-label="Site" className="flex flex-wrap gap-x-5 gap-y-1">
-              {FOOTER_LINKS.map((l) => (
-                <Link key={l.href} href={l.href} className="font-extrabold text-ink hover:underline">
-                  {l.label}
-                </Link>
-              ))}
-            </nav>
-            <p className="mt-2">Every carol here is in the public domain. Maligayang Pasko! 🎄</p>
-          </div>
-          <TipButton className="self-start text-sm sm:self-auto" />
-        </footer>
+        <SiteFooter />
 
         {ADSENSE_CLIENT ? (
           <Script

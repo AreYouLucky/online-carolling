@@ -14,7 +14,7 @@ export function siteUrl(): URL {
   return new URL(`http://localhost:${process.env.PORT ?? 3000}`);
 }
 
-export const SITE_NAME = "Online Carolling";
+export const SITE_NAME = "E-Caroling";
 
 /* ------------------------------------------------------------------ */
 /* Earning & contact. All optional: each feature appears only when its */
@@ -36,5 +36,16 @@ export const ADSENSE_SLOT = env(process.env.NEXT_PUBLIC_ADSENSE_SLOT, /^\d{6,20}
 /** The site owner's tip link (Ko-fi, Buy Me a Coffee, GCash…). https only. */
 export const TIP_URL = env(process.env.NEXT_PUBLIC_TIP_URL, /^https:\/\/[^\s"'<>]+\.[^\s"'<>]+$/);
 
-/** Public contact email, shown on /contact. */
+/** Public contact email, shown in the footer and on /contact. */
 export const CONTACT_EMAIL = env(process.env.NEXT_PUBLIC_CONTACT_EMAIL, /^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i);
+
+/** Who runs the site (a person or a small team), shown in the footer and on /contact. */
+export const CONTACT_NAME = env(process.env.NEXT_PUBLIC_CONTACT_NAME, /^[^<>"{}]{2,60}$/);
+
+/** Public contact number, e.g. "+63 917 123 4567". Digits, spaces, +, -, ( ) only. */
+export const CONTACT_PHONE = env(process.env.NEXT_PUBLIC_CONTACT_PHONE, /^\+?[0-9][0-9 ()-]{5,22}$/);
+
+/** The number as a tel: link (no spaces or punctuation). */
+export function telHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}

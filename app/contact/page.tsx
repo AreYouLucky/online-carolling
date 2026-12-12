@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
+import { CONTACT_EMAIL, CONTACT_NAME, CONTACT_PHONE, telHref } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: `Contact | ${SITE_NAME}`,
-  description: "Questions, carol requests or something not working? Here's how to reach Online Carolling.",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Contact",
+  description:
+    "Questions, carol requests or something not working? Here's how to reach E-Caroling.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (
@@ -14,13 +17,26 @@ export default function ContactPage() {
         <h1 className="font-display text-4xl sm:text-5xl">Contact</h1>
         <p className="lead">Questions, carol requests or a note that sounds off? We&rsquo;d love to hear it.</p>
 
-        {CONTACT_EMAIL ? (
-          <p>
-            Email us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. We usually reply within a
-            few days, a little slower around Christmas Eve. 🎄
-          </p>
+        {CONTACT_NAME ? <p>E-Caroling is made by {CONTACT_NAME}.</p> : null}
+
+        {CONTACT_EMAIL || CONTACT_PHONE ? (
+          <>
+            <ul>
+              {CONTACT_EMAIL ? (
+                <li>
+                  Email: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                </li>
+              ) : null}
+              {CONTACT_PHONE ? (
+                <li>
+                  Phone: <a href={telHref(CONTACT_PHONE)}>{CONTACT_PHONE}</a>
+                </li>
+              ) : null}
+            </ul>
+            <p>We usually reply within a few days, a little slower around Christmas Eve. 🎄</p>
+          </>
         ) : (
-          <p>Our contact email is being set up. Please check back soon.</p>
+          <p>Our contact details are being set up. Please check back soon.</p>
         )}
 
         <h2>Helpful things to include</h2>

@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CAROLS } from "@/lib/carols";
 import { CHARACTERS } from "@/lib/characters";
-import { SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: `About | ${SITE_NAME}`,
-  description: "Why Online Carolling exists, how it works without accounts, and where its carols and characters come from.",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "About",
+  description:
+    "Why E-Caroling exists, how it works without accounts, and where its carols and characters come from.",
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-5 py-14 sm:px-8">
       <article className="page-text">
-        <h1 className="font-display text-4xl sm:text-5xl">About Online Carolling</h1>
+        <h1 className="font-display text-4xl sm:text-5xl">About E-Caroling</h1>
         <p className="lead">
           A little way to go caroling for someone when you can&rsquo;t stand at their gate.
         </p>
@@ -28,7 +30,7 @@ export default function AboutPage() {
         </p>
         <p>
           Lots of us now live far from the people we&rsquo;d sing for: titas abroad, lolas in the
-          province, friends in other cities. Online Carolling brings the knock on the door to them.
+          province, friends in other cities. E-Caroling brings the knock on the door to them.
         </p>
 
         <h2>How it works</h2>
@@ -43,8 +45,8 @@ export default function AboutPage() {
             toss the carolers candy, say salamat, and read your note.
           </li>
           <li>
-            If you add your own payment link, they can send you a pamasko. The money goes straight
-            through that payment service; this site never touches it.
+            If you add your GCash or Maya number or QR (or a payment link), they can send you a pamasko. The
+            money goes straight through GCash, Maya or that payment service; this site never touches it.
           </li>
         </ul>
 

@@ -19,22 +19,35 @@ import {
   carolPath,
   cleanMessage,
   cleanName,
+  cleanMobile,
   cleanPamaskoLink,
+  cleanQrPh,
   normalizeCarol,
 } from "@/lib/payload";
 import { useTheme } from "@/lib/use-theme";
 import { CarolPicker } from "./CarolPicker";
 import { CharacterPicker } from "./CharacterPicker";
 import { MessageForm, type MessageFields } from "./MessageForm";
+import { PamaskoFields, isPamaskoMode, type PamaskoValue } from "./PamaskoFields";
 import { ShareActions } from "./ShareActions";
 import { ThemePicker } from "./ThemePicker";
 
 const DRAFT_KEY = "carol-draft";
 
 /** What the person is typing. Kept raw (not trimmed) so typing feels normal. */
-type Draft = MessageFields & { ch: CharacterId[]; s: string };
+type Draft = MessageFields & PamaskoValue & { ch: CharacterId[]; s: string };
 
-const EMPTY_DRAFT: Draft = { ch: [...DEFAULT_CHOIR], s: DEFAULT_CAROL, f: "", to: "", m: "", p: "" };
+const EMPTY_DRAFT: Draft = {
+  ch: [...DEFAULT_CHOIR],
+  s: DEFAULT_CAROL,
+  f: "",
+  to: "",
+  m: "",
+  pm: "none",
+  pn: "",
+  pq: "",
+  p: "",
+};
 
 function loadDraft(): Draft {
   try {
@@ -51,6 +64,10 @@ function loadDraft(): Draft {
       to: text(saved.to).slice(0, LIMITS.name),
       m: text(saved.m).slice(0, LIMITS.message * 2),
       p: text(saved.p).slice(0, LIMITS.link),
+      pn: text(saved.pn).slice(0, 20),
+      pq: cleanQrPh(saved.pq) ?? "",
+      // Drafts from before the GCash/Maya option only had a link.
+      pm: isPamaskoMode(saved.pm) ? saved.pm : text(saved.p).trim() ? "link" : "none",
     };
   } catch {
     return EMPTY_DRAFT;
@@ -93,16 +110,31 @@ export function CarolBuilder() {
 
   const update = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
 
-  const linkError = draft.p.trim() !== "" && !cleanPamaskoLink(draft.p);
+  const usesWallet = draft.pm === "gcash" || draft.pm === "maya";
+  // A wallet needs a valid number, a QR, or both; a half-typed number is an error even with a QR.
+  const numberError = usesWallet && (draft.pn.trim() ? !cleanMobile(draft.pn) : !draft.pq);
+  const linkError = draft.pm === "link" && draft.p.trim() !== "" && !cleanPamaskoLink(draft.p);
   const tooLong = Array.from(draft.m).length > LIMITS.message;
   const missing = [
     draft.ch.length === 0 && "Pick at least one caroler (step 1).",
     !cleanName(draft.f) && "Add your name in the From box (step 4).",
     tooLong && `Shorten your message to ${LIMITS.message} characters.`,
-    linkError && "Fix the pamasko link, or leave it empty.",
+    numberError &&
+      (draft.pn.trim()
+        ? `Fix your ${draft.pm === "maya" ? "Maya" : "GCash"} number, or clear it (step 4).`
+        : `Add your ${draft.pm === "maya" ? "Maya" : "GCash"} number or QR, or choose No pamasko (step 4).`),
+    linkError && "Fix the pamasko link, or choose No pamasko (step 4).",
   ].filter((m): m is string => typeof m === "string");
 
-  const carol = normalizeCarol({ ...draft, t: theme });
+  // Only the chosen pamasko method goes into the link.
+  const carol = normalizeCarol({
+    ...draft,
+    t: theme,
+    w: usesWallet ? draft.pm : undefined,
+    n: usesWallet ? draft.pn : undefined,
+    q: usesWallet ? draft.pq : undefined,
+    p: draft.pm === "link" ? draft.p : undefined,
+  });
   const song = getCarol(carol.s);
   const path = missing.length === 0 ? carolPath(carol) : null;
 
@@ -123,7 +155,10 @@ export function CarolBuilder() {
           />
         </Step>
         <Step n={4} title="Write your message">
-          <MessageForm value={draft} onChange={update} linkError={linkError} />
+          <MessageForm value={draft} onChange={update} />
+          <div className="mt-8">
+            <PamaskoFields value={draft} onChange={update} numberError={numberError} linkError={linkError} />
+          </div>
         </Step>
       </div>
 

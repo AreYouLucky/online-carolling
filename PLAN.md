@@ -30,7 +30,7 @@ In the Philippines, carolers go house to house, sing at the gate and receive *pa
 | 1. Choir | Pick **1–4 characters** from the character grid. Tap again to remove one. Order = left to right on stage. |
 | 2. Theme | Pick one of 5 themes. The whole page re-themes live. |
 | 3. Carol | Pick a song. A ▶ button plays a 5-second preview. |
-| 4. Message | `From` (≤ 30 chars), `To` (≤ 30 chars), message (≤ 200 chars), optional **pamasko link** (`https://` only). |
+| 4. Message | `From` (≤ 30 chars), `To` (≤ 30 chars), message (≤ 200 chars), optional **pamasko**: No pamasko, **GCash** or **Maya** (mobile number), or **Payment link** (`https://` only). |
 | Preview | Live mini-stage with the result, then **Copy link**, **Share** (Web Share API on phones), **Open preview**. |
 
 Builder state is also saved to `localStorage`, so a page refresh does not lose work.
@@ -40,7 +40,10 @@ Builder state is also saved to `localStorage`, so a page refresh does not lose w
 2. **Performance**: the characters bounce in time with the beat, ♪ notes float up, and the lyric line lights up word by word.
 3. **Message card**: "Dear {to}, {message} — {from}".
 4. **Reactions**: 🍬 Give candy, 🙏 Salamat!, 🎉 Confetti. These are just fun animations and nothing is sent anywhere.
-5. **Give pamasko** (only if a link was set): opens a sheet with the link button and a QR code, plus the note *"Only tap if you know the sender."*
+5. **Give pamasko** (only if the sender added one): opens a sheet.
+   - **GCash/Maya:** the number in large type, a **Copy number** button, and 3 short steps (open the app, send money to the number, check the name it shows). There's no QR or deep link: GCash/Maya have no public send-to-number link, and a scannable QR Ph code can't be made from a number.
+   - **Payment link:** an open button and a QR code.
+   - Both end with *"Only send money to people you know."*
 6. **Make your own carol →** goes to `/create`.
 
 If the payload is missing or broken, show a friendly "This carol got lost in the snow ☃️" page with a link to `/create`.
@@ -61,6 +64,8 @@ type CarolPayload = {
   to: string;      // to, ≤ 30
   m: string;       // message, ≤ 200
   p?: string;      // optional pamasko https link, ≤ 300
+  w?: "gcash" | "maya"; // optional pamasko wallet…
+  n?: string;      // …and its PH mobile number, normalised to 09XXXXXXXXX (wins over p)
 };
 ```
 - **Encode**: `JSON.stringify` → UTF-8 bytes → **base64url** → `/c?d=...`. Use `TextEncoder` so emoji and Filipino text survive.
@@ -70,6 +75,7 @@ type CarolPayload = {
 ### Safety rules
 - All user text is rendered as **plain React text**. Never use `dangerouslySetInnerHTML`.
 - The pamasko link must pass `new URL(p)` with `protocol === "https:"`. Anything else is dropped silently.
+- A wallet number must be a Philippine mobile number (`09…`, `+639…`, `639…`, or `9…` with spaces or dashes). It's stored as `09XXXXXXXXX`. Bad numbers or unknown wallets are dropped. The builder warns that anyone with the link can see the number, and it's never in previews.
 - Pamasko links open with `rel="noopener noreferrer" target="_blank"`.
 
 ### Link previews (Messenger, Viber, etc.)

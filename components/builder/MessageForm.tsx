@@ -3,18 +3,17 @@
 import { useId } from "react";
 import { LIMITS } from "@/lib/payload";
 
-export type MessageFields = { f: string; to: string; m: string; p: string };
+export type MessageFields = { f: string; to: string; m: string };
 
 type Props = {
   value: MessageFields;
   onChange: (patch: Partial<MessageFields>) => void;
-  linkError: boolean;
 };
 
-const inputClass =
+export const inputClass =
   "w-full rounded-2xl bg-surface px-4 py-3 text-base text-ink ring-1 ring-[color-mix(in_oklab,var(--ink),transparent_80%)] placeholder:text-ink-soft focus:ring-3 focus:ring-primary focus:outline-none";
 
-export function MessageForm({ value, onChange, linkError }: Props) {
+export function MessageForm({ value, onChange }: Props) {
   const id = useId();
   const messageLength = Array.from(value.m).length;
 
@@ -71,30 +70,6 @@ export function MessageForm({ value, onChange, linkError }: Props) {
           className={`mt-1 text-right text-sm tabular-nums ${messageLength > LIMITS.message ? "font-bold text-ink" : "text-ink-soft"}`}
         >
           {messageLength}/{LIMITS.message}
-        </p>
-      </div>
-
-      <div>
-        <label htmlFor={`${id}-link`} className="mb-1.5 block font-extrabold">
-          Pamasko link <span className="font-normal text-ink-soft">(optional)</span>
-        </label>
-        <input
-          id={`${id}-link`}
-          type="url"
-          inputMode="url"
-          className={inputClass}
-          value={value.p}
-          maxLength={LIMITS.link}
-          placeholder="https://…"
-          autoComplete="off"
-          aria-invalid={linkError}
-          aria-describedby={`${id}-link-help`}
-          onChange={(e) => onChange({ p: e.target.value })}
-        />
-        <p id={`${id}-link-help`} className={`mt-1.5 text-sm ${linkError ? "font-bold text-ink" : "text-ink-soft"}`}>
-          {linkError
-            ? "⚠️ Use a full link that starts with https://"
-            : "Your GCash, Maya or PayPal payment link, if you'd like a little pamasko back. Leave it empty to skip."}
         </p>
       </div>
     </div>
