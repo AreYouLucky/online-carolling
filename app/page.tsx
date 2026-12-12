@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot } from "@/components/AdSlot";
 import { Character } from "@/components/Character";
 import { Parol } from "@/components/Parol";
 import { CHARACTERS } from "@/lib/characters";
@@ -84,6 +85,8 @@ export default function Home() {
         </ul>
       </section>
 
+      <AdSlot className="mx-auto mt-24 max-w-3xl px-5 sm:px-8" />
+
       <section aria-labelledby="how" className="mx-auto w-full max-w-5xl px-5 pt-28 pb-6 sm:px-8">
         <h2 id="how" className="font-display text-3xl sm:text-4xl">
           How it works
@@ -102,6 +105,8 @@ export default function Home() {
           ))}
         </ol>
       </section>
+
+      <AdSlot className="mx-auto mt-20 max-w-3xl px-5 sm:px-8" />
     </main>
   );
 }

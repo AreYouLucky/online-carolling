@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AdSlot } from "@/components/AdSlot";
 import { Choir } from "@/components/Choir";
 import { LetterCard } from "@/components/LetterCard";
+import { TipButton } from "@/components/TipButton";
 import { CAROLS, getCarol } from "@/lib/carols";
 import { getCharacter, type VoicePart } from "@/lib/characters";
 import type { CarolPayload } from "@/lib/payload";
@@ -233,6 +235,11 @@ export function CarolPerformance({ carol }: { carol: CarolPayload }) {
               Make your own carol
             </Link>
           </div>
+
+          <TipButton className="mt-6" />
+
+          {/* The only ad on this page, and only after the song. */}
+          <AdSlot className="mt-10" />
         </div>
       ) : null}
 

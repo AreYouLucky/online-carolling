@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import { browser } from "react-dom";
+import { AdSlot } from "@/components/AdSlot";
 import { Choir } from "@/components/Choir";
 import { LetterCard } from "@/components/LetterCard";
 import { CAROLS, DEFAULT_CAROL, getCarol } from "@/lib/carols";
@@ -150,6 +151,8 @@ export function CarolBuilder() {
           <ShareActions path={path} missing={missing} from={carol.f} />
           <p className="mt-4 text-sm text-ink-soft">Your draft is saved on this device.</p>
         </div>
+
+        <AdSlot className="mt-10" />
       </aside>
     </div>
   );
