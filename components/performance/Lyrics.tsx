@@ -19,7 +19,7 @@ export function Lyrics({ lines, index, sweepRef }: Props) {
 
   return (
     <div aria-hidden="true" className="grid min-h-44 w-full max-w-xl content-center gap-3 text-center">
-      <p className="min-h-6 text-base text-ink-soft/70">{previous}</p>
+      <p className="min-h-6 text-base text-ink-soft">{previous}</p>
       <p key={index} className="lyric-current text-2xl leading-snug font-black sm:text-3xl">
         {current ? (
           <span ref={sweepRef} className="lyric-sweep">

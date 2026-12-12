@@ -40,7 +40,7 @@ export function CharacterPicker({ value, onChange }: Props) {
                     : "hover:bg-surface"
                 } ${blocked ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}
               >
-                <Character character={c} className="w-16 sm:w-18" />
+                <Character character={c} className="w-16 sm:w-18" eager />
                 <span className="mt-1.5 text-sm leading-tight font-extrabold">{c.name}</span>
                 {selected ? (
                   <span

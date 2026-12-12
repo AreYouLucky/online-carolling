@@ -134,7 +134,7 @@ export function CarolBuilder() {
               Singing <span className="font-extrabold text-ink">{song?.title}</span>
             </p>
             {draft.ch.length ? (
-              <Choir ids={draft.ch} className="mt-4" />
+              <Choir ids={draft.ch} className="mt-4" eager />
             ) : (
               <p className="grid h-32 place-items-center text-ink-soft">Your stage is empty.</p>
             )}

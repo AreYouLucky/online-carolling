@@ -10,6 +10,8 @@ type Props = {
   /** Width class for each singer. */
   size?: string;
   floor?: boolean;
+  /** Load the singers right away (they're visible on first paint). */
+  eager?: boolean;
 };
 
 /** The carolers standing side by side on a little stage. */
@@ -20,6 +22,7 @@ export function Choir({
   className = "",
   size = "w-1/4 max-w-28",
   floor = true,
+  eager = false,
 }: Props) {
   const singers = ids.map(getCharacter).filter((c) => c !== undefined);
   return (
@@ -35,6 +38,7 @@ export function Choir({
             state={state}
             delay={state === "sing" ? 0 : i * 230}
             className={size}
+            eager={eager}
           />
         ))}
       </div>

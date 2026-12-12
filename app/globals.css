@@ -770,7 +770,7 @@ body {
   background: linear-gradient(
     90deg,
     var(--ink) var(--p, 0%),
-    color-mix(in oklab, var(--ink), transparent 62%) var(--p, 0%)
+    color-mix(in oklab, var(--ink), transparent 45%) var(--p, 0%)
   );
   -webkit-background-clip: text;
   background-clip: text;

@@ -72,6 +72,8 @@ export async function GET(request: Request) {
     : "Pick cute carolers and a song, then share the link 🎶";
   const titleSize = title.length > 34 ? 62 : title.length > 26 ? 74 : 86;
   const bulbs = [theme.swatch, "#f2b632", theme.accent];
+  // On the dark theme a tinted spotlight turns muddy; a faint white glow reads better.
+  const spot = theme.id === "parol" ? "#ffffff" : theme.swatch;
 
   try {
     const [fontData, images] = await Promise.all([font, Promise.all(singers.map((c) => sprite(c.src)))]);
@@ -87,11 +89,36 @@ export async function GET(request: Request) {
             alignItems: "center",
             position: "relative",
             background: theme.paper,
-            backgroundImage: `radial-gradient(circle at 50% 108%, ${theme.swatch}66, ${theme.paper} 62%)`,
             fontFamily: "Bagel",
             color: theme.ink,
           }}
         >
+          {/* spotlight behind the choir: flat colours keep the PNG small */}
+          <div
+            style={{
+              display: "flex",
+              position: "absolute",
+              left: (WIDTH - 1240) / 2,
+              bottom: -330,
+              width: 1240,
+              height: 700,
+              borderRadius: "50%",
+              background: `${spot}${theme.id === "parol" ? "10" : "24"}`,
+            }}
+          />
+          <div
+            style={{
+              display: "flex",
+              position: "absolute",
+              left: (WIDTH - 900) / 2,
+              bottom: -250,
+              width: 900,
+              height: 520,
+              borderRadius: "50%",
+              background: `${spot}${theme.id === "parol" ? "12" : "26"}`,
+            }}
+          />
+
           {/* string lights */}
           <div
             style={{
@@ -113,7 +140,6 @@ export async function GET(request: Request) {
                   borderRadius: 999,
                   marginTop: i % 2 ? 4 : 16,
                   background: bulbs[i % bulbs.length],
-                  boxShadow: `0 0 18px ${bulbs[i % bulbs.length]}`,
                 }}
               />
             ))}
@@ -144,7 +170,7 @@ export async function GET(request: Request) {
               width: 880,
               height: 40,
               borderRadius: 999,
-              background: `${theme.swatch}33`,
+              background: `${spot}${theme.id === "parol" ? "1c" : "33"}`,
             }}
           />
           {/* the choir on a little stage */}

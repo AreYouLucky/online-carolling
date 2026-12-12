@@ -171,6 +171,7 @@ export function CarolPerformance({ carol }: { carol: CarolPayload }) {
               beatSeconds={60 / song.bpm}
               floor={false}
               size="w-1/4"
+              eager
             />
           </div>
         </Door>

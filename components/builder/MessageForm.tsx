@@ -12,7 +12,7 @@ type Props = {
 };
 
 const inputClass =
-  "w-full rounded-2xl bg-surface px-4 py-3 text-base text-ink ring-1 ring-[color-mix(in_oklab,var(--ink),transparent_80%)] placeholder:text-ink-soft/70 focus:ring-3 focus:ring-primary focus:outline-none";
+  "w-full rounded-2xl bg-surface px-4 py-3 text-base text-ink ring-1 ring-[color-mix(in_oklab,var(--ink),transparent_80%)] placeholder:text-ink-soft focus:ring-3 focus:ring-primary focus:outline-none";
 
 export function MessageForm({ value, onChange, linkError }: Props) {
   const id = useId();

@@ -49,7 +49,7 @@ export function Door({ open, onOpen, from, children }: Props) {
           onClick={onOpen}
           disabled={open}
           tabIndex={open ? -1 : 0}
-          aria-label={`Open the door for ${from} and the carolers`}
+          aria-label={`Tap to open the door for ${from} and the carolers`}
         >
           <Wreath />
           <span aria-hidden="true" className="door-panel door-panel-top">

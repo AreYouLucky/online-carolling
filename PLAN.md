@@ -282,7 +282,14 @@ Vercel's **Hobby (free) plan is for non-commercial use only**. Once the site ear
 5. **Pamasko & reactions**: link validation, QR sheet, confetti, reactions. ✅ Done: "Give pamasko" opens a sheet (native `<dialog>`, a bottom sheet on phones) with a QR code (`qrcode`, loaded only when opened), an Open button, Copy link and a safety note. Reactions (🍬 candy thrown into the choir, 🙏 Salamat with replies, 🎉 themed confetti) all run on one canvas, with no confetti library. They work during and after the song and are off for reduced-motion users (text feedback stays).
 6. **Previews**: `generateMetadata` and the `/api/og` image. ✅ Done: `/c` builds its title, description and OG/Twitter image from the link (partial prerender: static shell, per-request metadata). The description leaves out the message so the carol stays a surprise. `htmlLimitedBots: /.*/` puts tags in `<head>` for every crawler, including Viber and Telegram, which aren't in Next's default list. `/api/og` draws the sender's theme and choir with Santa hats (Node runtime, Latin-subset Bagel Fat One TTF, sprites read from disk via `outputFileTracingIncludes`, cached 1 day / CDN 7 days). The home page and broken links get a general site card.
 7. **Earning**: `/about`, `/privacy` and `/contact` pages, `AdSlot`, `ads.txt`, the tip button. Then buy a domain and apply to AdSense. ✅ Code done: everything is switched on by env vars (`NEXT_PUBLIC_ADSENSE_CLIENT`, `_ADSENSE_SLOT`, `_TIP_URL`, `_CONTACT_EMAIL`; see README) and renders nothing when they're unset. Placements: 2 on `/` (after the carolers, before the footer), 1 under the share panel on `/create`, 1 on the carol's end screen only. `/ads.txt` is generated from the client id. ⏳ Your part: domain, contact email, AdSense application.
-8. **Polish & ship**: reduced motion, contrast pass, Lighthouse check (ads must not tank it), deploy to Vercel.
+8. **Polish & ship**: reduced motion, contrast pass, Lighthouse check (ads must not tank it), deploy to Vercel. ✅ Polish done:
+   - **Contrast:** faded text raised to pass in all 5 themes.
+   - **Reduced motion:** audited end to end.
+   - **Lighthouse (mobile):** 100 accessibility, best practices and SEO everywhere except `/c`, which is noindex on purpose. Performance is about 95 home, about 80 builder (client-only draft restore) and about 90 carol.
+   - **Fixes:** characters on screen at load now use `loading="eager"` (Next 16 deprecated `priority`), and the door's accessible name now contains "Tap to open".
+   - **Preview images** slimmed from 300–350 KB to about 245 KB for WhatsApp.
+   - **Launch basics:** star favicon, Apple icon, `robots.txt`, sitemap, friendly 404.
+   - ⏳ **Deploy** needs the owner's GitHub and Vercel accounts (see README).
 
 ---
 

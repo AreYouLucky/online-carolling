@@ -24,10 +24,11 @@ type Props = {
   /** Stagger looping animations so a choir doesn't move in lockstep. */
   delay?: number;
   className?: string;
-  priority?: boolean;
+  /** Load right away (visible on first paint). Default is lazy. */
+  eager?: boolean;
 };
 
-export function Character({ character, state = "still", delay = 0, className = "", priority }: Props) {
+export function Character({ character, state = "still", delay = 0, className = "", eager = false }: Props) {
   return (
     <div
       className={`character relative aspect-square ${className}`}
@@ -41,7 +42,7 @@ export function Character({ character, state = "still", delay = 0, className = "
           alt={`${character.name} caroler`}
           width={256}
           height={256}
-          priority={priority}
+          loading={eager ? "eager" : "lazy"}
           className="size-full object-contain drop-shadow-[0_10px_12px_rgb(0_0_0/0.15)] select-none"
           draggable={false}
         />
