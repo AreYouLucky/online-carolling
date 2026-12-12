@@ -42,6 +42,14 @@ export async function generateMetadata({ searchParams }: PageProps<"/c">): Promi
   };
 }
 
+/**
+ * A carol page is rendered per request (its metadata comes from the link), and `next build`
+ * prerenders its static shell fine (◐ Partial Prerender). Next.js 16.5's dev-time shell
+ * validation still reports "did not produce a static shell… unable to determine a reason"
+ * for it, so the route opts out of that dev check. Production behaviour is unchanged.
+ */
+export const instant = false;
+
 /** Renders nothing; tells Next.js this page is meant to be rendered per request (for its metadata). */
 async function RequestTime() {
   await connection();
