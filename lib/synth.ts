@@ -16,7 +16,7 @@
  * browsers only allow sound after a user gesture.
  */
 import type { Carol } from "./carols";
-import type { Instrument } from "./band";
+import { bandHits, type Instrument } from "./band";
 import type { VoicePart } from "./characters";
 import { midiToFrequency } from "./music";
 import { buildTimeline, type TimedNote, type Timeline } from "./timeline";
@@ -284,20 +284,15 @@ export class CarolPlayer {
     osc.onended = () => env.disconnect();
   }
 
-  /** One half-beat of the carolers' band. */
+  /** One half-beat of the carolers' band (see bandHits). */
   private playBand(step: number) {
-    const beat = step / 2;
-    const t = this.time(beat);
-    const onBeat = step % 2 === 0;
-    const { meter, pickup } = this.timeline;
-    const inBar = (((beat - pickup) % meter) + meter) % meter;
-    const downbeat = onBeat && inBar < 1e-6;
-    const middle = onBeat && meter === 4 && Math.abs(inBar - 2) < 1e-6;
-
-    if (this.band.has("drum") && (downbeat || middle)) this.thump(t, downbeat ? 0.26 : 0.14);
-    if (this.band.has("tambourine") && onBeat && !downbeat) this.jingle(t, 0.05);
-    if (this.band.has("maracas")) this.shaker(t, onBeat ? 0.016 : 0.026);
-    if (this.band.has("bells") && onBeat) this.bells(t, downbeat ? 0.06 : 0.035);
+    const t = this.time(step / 2);
+    for (const hit of bandHits(step, this.timeline, this.band)) {
+      if (hit.sound === "thump") this.thump(t, hit.gain);
+      else if (hit.sound === "jingle") this.jingle(t, hit.gain);
+      else if (hit.sound === "shaker") this.shaker(t, hit.gain);
+      else this.bells(t, hit.gain);
+    }
   }
 
   /** A tin-can drum: a low sine that drops in pitch. */
